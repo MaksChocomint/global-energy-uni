@@ -10,7 +10,6 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<Params> } // Обернули params в Promise
 ) {
-  
   try {
     // Разрешаем Promise и получаем params
     const resolvedParams = await params;
@@ -26,9 +25,15 @@ export async function GET(
 
     // Получаем параметры запроса (page и limit)
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "3", 10);
-    const offset = (page - 1) * limit;
+    const page = searchParams.get("page");
+    const limit = searchParams.get("limit");
+
+    // Если page и limit не указаны, возвращаем все топики
+    const shouldPaginate = page !== null && limit !== null;
+
+    // Вычисляем offset и limit для пагинации
+    const offset = shouldPaginate ? (parseInt(page, 10) - 1) * parseInt(limit, 10) : 0;
+    const take = shouldPaginate ? parseInt(limit, 10) : undefined;
 
     // Fetch the specific block with topics, texts, and charts
     const block = await prisma.block.findUnique({
@@ -37,6 +42,8 @@ export async function GET(
       },
       include: {
         topics: {
+          skip: shouldPaginate ? offset : undefined, // Пропускаем топики до offset, если пагинация включена
+          take, // Ограничиваем количество топиков, если пагинация включена
           include: {
             texts: true,
             charts: true, // Ensure charts are included
@@ -52,7 +59,18 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(block);
+    // Получаем общее количество топиков
+    const totalTopics = await prisma.topic.count({
+      where: {
+        blockId: Number(id),
+      },
+    });
+
+    // Возвращаем блок с пагинированными топиками и общим количеством топиков
+    return NextResponse.json({
+      ...block,
+      totalTopics,
+    });
   } catch (error) {
     return NextResponse.json(
       { message: "Ошибка сервера" },

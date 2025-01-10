@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Topic } from "@/types/blockTypes";
+import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 
 interface TopicNavigationProps {
   topics: Topic[];
@@ -19,19 +20,30 @@ const TopicNavigation: React.FC<TopicNavigationProps> = ({
   const pathname = usePathname();
 
   const handleNavigation = (page: number) => {
+    if (page < 1 || page > totalPages) return; // Проверяем, что страница в допустимых пределах
     onNavigate(page);
 
-    // Формируем новый путь внутри функции
-    let newPathnameSegments: string[] = pathname.split("/");
-    newPathnameSegments.pop();
-    const newPathname = newPathnameSegments.join("/") + "/";
+    // Формируем новый путь
+    const newPathnameSegments = pathname.split("/");
+    newPathnameSegments.pop(); // Удаляем последний сегмент (текущую страницу)
+    const newPathname = newPathnameSegments.join("/") + "/"; // Собираем новый путь
 
-    router.push(`${newPathname + page}`);
+    router.push(`${newPathname + page}`); // Переходим на новую страницу
   };
 
   return (
     <div className="flex justify-between items-center mb-4 font-bold">
       <div className="flex space-x-2">
+        {/* Кнопки для перехода на предыдущую и следующую страницу */}
+        <button
+          onClick={() => handleNavigation(currentPage - 1)}
+          disabled={currentPage === 1}
+          className="px-3 py-1 mx-1 rounded-md bg-white "
+        >
+          <FiArrowLeft />
+        </button>
+
+        {/* Кнопки для перехода на конкретную страницу */}
         {Array.from({ length: totalPages }, (_, i) => (
           <button
             key={i}
@@ -43,6 +55,15 @@ const TopicNavigation: React.FC<TopicNavigationProps> = ({
             {i + 1}
           </button>
         ))}
+
+        {/* Кнопка для перехода на следующую страницу */}
+        <button
+          onClick={() => handleNavigation(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className="px-3 py-1 mx-1 rounded-md bg-white "
+        >
+          <FiArrowRight />
+        </button>
       </div>
     </div>
   );
