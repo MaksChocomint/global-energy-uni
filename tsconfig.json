@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "esnext", // Используем самую новую версию ECMAScript
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ], // Подключаем библиотеки для работы с DOM и ES6+
+    "module": "esnext", // Используем ES-модули
+    "moduleResolution": "bundler", // Поддержка современных бандлеров
+    "allowJs": true, // Разрешаем использование JavaScript
+    "skipLibCheck": true, // Пропускаем проверку типов в библиотеках
+    "strict": true, // Включаем строгую проверку типов
+    "noEmit": true, // Не генерируем файлы на выходе (для Next.js)
+    "esModuleInterop": true, // Упрощаем работу с CommonJS-модулями
+    "resolveJsonModule": true, // Разрешаем импорт JSON-файлов
+    "isolatedModules": true, // Гарантируем, что каждый файл — независимый модуль
+    "jsx": "preserve", // Сохраняем JSX-синтаксис (для Next.js)
+    "incremental": true, // Включаем инкрементальную компиляцию для ускорения сборки
+    "baseUrl": ".", // Базовый путь для абсолютных импортов
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ] // Настройка алиасов для импортов
+    },
+    "plugins": [
+      {
+        "name": "next" // Плагин для Next.js
+      }
+    ]
+  },
+  "include": [
+    "**/*.ts", // Типы для Next.js
+    "**/*.tsx", // Включаем все TypeScript-файлы
+    ".next/types/**/*.ts", // Включаем все TSX-файлы
+    "next-env.d.ts" // Типы, генерируемые Next.js
+    ,
+    "build/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules" // Исключаем папку node_modules
+  ]
+}
