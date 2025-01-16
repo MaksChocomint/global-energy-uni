@@ -117,9 +117,9 @@ const ChartComponent: React.FC<Props> = ({ chart }) => {
   }
 
   return (
-    <div className="w-full h-[70vh]">
+    <div className="w-full h-[70vh]" id={`chart-${chart.id}`}>
       {" "}
-      {/* Ограничиваем высоту контейнера */}
+      {/* Добавляем уникальный ID */}
       <h3 className="text-center tracking-wider text-lg font-medium mb-2">
         {chart.name}
       </h3>

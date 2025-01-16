@@ -32,7 +32,7 @@ const AdminPage: React.FC = () => {
   // }
 
   return (
-    <main className="w-full min-h-screen text-gray-purple bg-bone-white flex-col justify-center items-center">
+    <main className="w-full min-h-screen flex-col justify-center items-center">
       <SessionProvider>
         <Admin providers={providers} />
       </SessionProvider>

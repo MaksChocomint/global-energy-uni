@@ -18,6 +18,7 @@
     "html2canvas": "^1.4.1",
     "jsonwebtoken": "^9.0.2",
     "jspdf": "^2.5.2",
+    "jspdf-customfonts": "^0.0.4-rc.4",
     "next": "^15.1.4",
     "next-auth": "^4.24.11",
     "pdf-lib": "^1.17.1",
