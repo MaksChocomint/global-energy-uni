@@ -6,7 +6,7 @@ import ClientWrapper from "@/components/ClientWrapper";
 const sofiaSans = Sofia_Sans_Semi_Condensed({ subsets: ["cyrillic", "latin"] });
 
 export const metadata: Metadata = {
-  title: "Молодёжный глобальный прогноз развития энергетики",
+  title: "Глобальный прогноз развития энергетики",
   description: "Индустрия 4.0: Драйверы глобальных изменений энергетики России",
 };
 
@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <body className={sofiaSans.className}>
         <ClientWrapper>{children}</ClientWrapper>
       </body>

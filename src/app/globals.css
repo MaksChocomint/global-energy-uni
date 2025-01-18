@@ -6,10 +6,13 @@
   padding: 0;
   margin: 0;
   box-sizing: border-box;
+  
+
 }
 
 body {
   overflow-x: hidden;
+
 }
 
 input {
@@ -50,4 +53,14 @@ a {
 .btn1:hover::before {
   /* Здесь используем scaleY(1), чтобы заполнить кнопку вертикально */
   transform: scaleY(1);
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loader {
+  border-top-color: #3498db;
+  animation: spin 1s linear infinite;
 }

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { Block, Topic, Text, Chart } from "@/types/blockTypes";
 
 interface Params {
   id: string; // Динамический параметр [id]
@@ -23,30 +22,16 @@ export async function GET(
       );
     }
 
-    // Получаем параметры запроса (page и limit)
-    const { searchParams } = new URL(request.url);
-    const page = searchParams.get("page");
-    const limit = searchParams.get("limit");
-
-    // Если page и limit не указаны, возвращаем все топики
-    const shouldPaginate = page !== null && limit !== null;
-
-    // Вычисляем offset и limit для пагинации
-    const offset = shouldPaginate ? (parseInt(page, 10) - 1) * parseInt(limit, 10) : 0;
-    const take = shouldPaginate ? parseInt(limit, 10) : undefined;
-
-    // Fetch the specific block with topics, texts, and charts
+    // Fetch the specific block with all topics, texts, and charts
     const block = await prisma.block.findUnique({
       where: {
         id: Number(id), // Фильтруем по id блока
       },
       include: {
         topics: {
-          skip: shouldPaginate ? offset : undefined, // Пропускаем топики до offset, если пагинация включена
-          take, // Ограничиваем количество топиков, если пагинация включена
           include: {
             texts: true,
-            charts: true, // Ensure charts are included
+            charts: true, // Включаем тексты и графики
           },
         },
       },
@@ -66,7 +51,7 @@ export async function GET(
       },
     });
 
-    // Возвращаем блок с пагинированными топиками и общим количеством топиков
+    // Возвращаем блок со всеми топиками и общим количеством топиков
     return NextResponse.json({
       ...block,
       totalTopics,

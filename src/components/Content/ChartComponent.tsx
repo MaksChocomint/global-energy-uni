@@ -120,9 +120,7 @@ const ChartComponent: React.FC<Props> = ({ chart }) => {
     <div className="w-full h-[70vh]" id={`chart-${chart.id}`}>
       {" "}
       {/* Добавляем уникальный ID */}
-      <h3 className="text-center tracking-wider text-lg font-medium mb-2">
-        {chart.name}
-      </h3>
+      <h3 className="text-center text-lg font-medium mb-2">{chart.name}</h3>
       <Chart
         className="w-full h-full p-6 rounded-xl border"
         type={chartType}

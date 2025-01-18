@@ -16,21 +16,21 @@ const ContentMain = () => {
           img="/block-1.JPG"
           title="Блок 1: Анализ направления и технологий"
           handleClick={() => {
-            router.push("/content/block-1/1");
+            router.push("/content/blocks/1");
           }}
         ></BackgroundBlock>
         <BackgroundBlock
-          img="/block-2.jpeg"  // Новая картинка для второго блока
+          img="/block-2.jpeg" // Новая картинка для второго блока
           title="Блок 2: Исследование рынка и конкурентов"
           handleClick={() => {
-            router.push("/content/block-2/1");
+            router.push("/content/blocks/2");
           }}
         ></BackgroundBlock>
         <BackgroundBlock
-          img="/block-3.jpeg"  // Новая картинка для третьего блока
+          img="/block-3.jpeg" // Новая картинка для третьего блока
           title="Блок 3: Разработка стратегии и планирование"
           handleClick={() => {
-            router.push("/content/block-3/1");
+            router.push("/content/blocks/3");
           }}
         ></BackgroundBlock>
       </Container>

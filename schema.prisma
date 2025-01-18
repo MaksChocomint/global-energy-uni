@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url = env("POSTGRES_PRISMA_URL") // uses connection pooling
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL") // uses connection pooling
   directUrl = env("POSTGRES_URL_NON_POOLING") // uses a direct connection
 }
 
@@ -15,20 +15,23 @@ model Admin {
   password String // Предполагается, что пароль будет зашифрован перед сохранением
 }
 
-// model Section {
-//   id        Int      @id @default(autoincrement())
-//   name      String
-//   blocks    Block[]
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-// }
+model Section {
+  id        Int      @id @default(autoincrement())
+  name      String
+  // subtitle  String?  @default("") // Пустая строка по умолчанию
+  // imageUrl  String?  @default("https://example.com/default-image.jpg") // Дефолтная картинка
+  blocks    Block[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
 model Block {
   id        Int      @id @default(autoincrement())
   name      String
+  // imageUrl  String?  @default("https://example.com/default-block-image.jpg") // Дефолтная картинка
   topics    Topic[]
-  // sectionId Int
-  // section   Section  @relation(fields: [sectionId], references: [id])
+  sectionId Int
+  section   Section  @relation(fields: [sectionId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -39,7 +42,7 @@ model Topic {
   blockId   Int
   block     Block    @relation(fields: [blockId], references: [id])
   texts     Text[]
-  charts    Chart[]  // Обратное отношение к модели Chart
+  charts    Chart[] // Обратное отношение к модели Chart
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -54,15 +57,15 @@ model Text {
 }
 
 model Chart {
-  id        Int      @id @default(autoincrement())
+  id        Int        @id @default(autoincrement())
   name      String
   type      ChartType?
   data      Json
   options   Json?
   topicId   Int
-  topic     Topic    @relation(fields: [topicId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  topic     Topic      @relation(fields: [topicId], references: [id])
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }
 
 enum ChartType {
