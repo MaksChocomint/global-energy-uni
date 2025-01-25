@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 const ContentMain = () => {
   const router = useRouter();
 
+  
+
   return (
     <div className="w-full min-h-screen flex flex-col text-white">
       <Container styles="w-full h-full my-4 flex flex-col gap-4">
@@ -19,20 +21,7 @@ const ContentMain = () => {
             router.push("/content/blocks/1");
           }}
         ></BackgroundBlock>
-        <BackgroundBlock
-          img="/block-2.jpeg" // Новая картинка для второго блока
-          title="Блок 2: Исследование рынка и конкурентов"
-          handleClick={() => {
-            router.push("/content/blocks/2");
-          }}
-        ></BackgroundBlock>
-        <BackgroundBlock
-          img="/block-3.jpeg" // Новая картинка для третьего блока
-          title="Блок 3: Разработка стратегии и планирование"
-          handleClick={() => {
-            router.push("/content/blocks/3");
-          }}
-        ></BackgroundBlock>
+       
       </Container>
     </div>
   );

@@ -18,9 +18,10 @@ model Admin {
 model Section {
   id        Int      @id @default(autoincrement())
   name      String
-  // subtitle  String?  @default("") // Пустая строка по умолчанию
-  // imageUrl  String?  @default("https://example.com/default-image.jpg") // Дефолтная картинка
+  subtitle  String?
+  imageUrl  String?
   blocks    Block[]
+  linkName  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -28,7 +29,7 @@ model Section {
 model Block {
   id        Int      @id @default(autoincrement())
   name      String
-  // imageUrl  String?  @default("https://example.com/default-block-image.jpg") // Дефолтная картинка
+  imageUrl  String?
   topics    Topic[]
   sectionId Int
   section   Section  @relation(fields: [sectionId], references: [id])

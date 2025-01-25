@@ -108,9 +108,10 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
     pdf.addFont("Roboto-Bold.ttf", "Roboto", "bold");
     pdf.setFont("Roboto");
 
-    let yOffset = 20;
+    let yOffset = 20; // Начальное смещение по вертикали
     let figureCounter = 1;
 
+    // Функция для добавления текста с выравниванием по ширине
     const addTextWithJustification = (
       text: string,
       x: number,
@@ -123,23 +124,33 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
       pdf.setFontSize(fontSize);
       const lines = pdf.splitTextToSize(text, maxWidth);
       lines.forEach((line: string) => {
-        pdf.text(line, x, y);
-        y += 6;
+        pdf.text(line, x, y, { maxWidth, align: "justify" });
+        y += 6; // Межстрочный интервал
       });
       return y;
     };
 
+    // Функция для добавления графика в PDF
     const addChartToPDF = async (chartId: string, y: number) => {
       const chartElement = document.getElementById(chartId);
       if (chartElement) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500)); // Ожидание рендеринга графика
         const canvas = await html2canvas(chartElement);
         const imgData = canvas.toDataURL("image/png");
-        const imgWidth = 160;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        const x = (pdf.internal.pageSize.getWidth() - imgWidth) / 2;
+        const imgWidth = 160; // Ширина изображения
+        const imgHeight = (canvas.height * imgWidth) / canvas.width; // Высота изображения
+
+        // Проверка, поместится ли график на текущую страницу
+        if (y + imgHeight > pdf.internal.pageSize.getHeight() - 20) {
+          pdf.addPage(); // Добавляем новую страницу
+          y = 20; // Сбрасываем смещение
+        }
+
+        const x = (pdf.internal.pageSize.getWidth() - imgWidth) / 2; // Центрирование графика
         pdf.addImage(imgData, "PNG", x, y, imgWidth, imgHeight);
         y += imgHeight + 5;
+
+        // Добавление подписи к графику
         pdf.setFontSize(8);
         pdf.setFont("Roboto", "normal");
         pdf.text(`Рисунок ${figureCounter}`, x + imgWidth / 2, y, {
@@ -151,6 +162,7 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
       return y;
     };
 
+    // Отображение всех графиков перед генерацией PDF
     const allCharts = topics.flatMap((topic) => topic.charts);
     allCharts.forEach((chart) => {
       const chartElement = document.getElementById(`chart-${chart.id}`);
@@ -159,9 +171,16 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
       }
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000)); // Ожидание рендеринга
 
+    // Генерация PDF для каждого топика
     for (const [index, topic] of topics.entries()) {
+      // Проверка, нужно ли добавить новую страницу перед добавлением топика
+      if (yOffset > pdf.internal.pageSize.getHeight() - 20) {
+        pdf.addPage();
+        yOffset = 20;
+      }
+
       yOffset = addTextWithJustification(
         topic.name || "Без названия",
         20,
@@ -185,13 +204,15 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
           yOffset = await addChartToPDF(`chart-${item.id}`, yOffset);
         }
 
-        if (yOffset > 280) {
+        // Проверка, нужно ли добавить новую страницу после добавления элемента
+        if (yOffset > pdf.internal.pageSize.getHeight() - 20) {
           pdf.addPage();
           yOffset = 20;
         }
       }
 
-      if (index < topics.length - 1) {
+      // Добавление новой страницы после каждого топика (кроме последнего)
+      if (index < topics.length - 1 && yOffset > 20) {
         pdf.addPage();
         yOffset = 20;
       }
@@ -237,7 +258,7 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
             />
             <button
               onClick={() => generateTextPDF(allTopics)}
-              className="mt-4 border-2 border-red-400 text-black px-4 py-2 rounded-xl flex items-center font-medium gap-2 text-lg"
+              className="mt-4 border-4 border-red-400 text-black px-4 py-2 rounded-xl flex items-center font-medium gap-2 text-lg"
             >
               <FaFileDownload size={20} />
               PDF

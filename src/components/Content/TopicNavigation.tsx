@@ -13,34 +13,36 @@ const TopicNavigation: React.FC<TopicNavigationProps> = ({
   onNavigate,
 }) => {
   return (
-    <div className="flex justify-center items-center mb-4 font-bold">
-      <button
-        onClick={() => onNavigate(currentPage - 1)}
-        disabled={currentPage === 1}
-        className="px-3 py-1 mx-1 rounded-md bg-white"
-      >
-        <FiArrowLeft />
-      </button>
-
-      {Array.from({ length: totalPages }, (_, i) => (
+    <div className="py-4">
+      <div className="flex justify-center items-center font-bold">
         <button
-          key={i}
-          className={`px-3 py-1 mx-1 rounded-md ${
-            currentPage === i + 1 ? "bg-gray-200" : "bg-white"
-          }`}
-          onClick={() => onNavigate(i + 1)}
+          onClick={() => onNavigate(currentPage - 1)}
+          disabled={currentPage === 1}
+          className="px-3 py-1 mx-1 rounded-md bg-white"
         >
-          {i + 1}
+          <FiArrowLeft />
         </button>
-      ))}
 
-      <button
-        onClick={() => onNavigate(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className="px-3 py-1 mx-1 rounded-md bg-white"
-      >
-        <FiArrowRight />
-      </button>
+        {Array.from({ length: totalPages }, (_, i) => (
+          <button
+            key={i}
+            className={`px-3 py-1 mx-1 rounded-md ${
+              currentPage === i + 1 ? "bg-gray-200" : "bg-white"
+            }`}
+            onClick={() => onNavigate(i + 1)}
+          >
+            {i + 1}
+          </button>
+        ))}
+
+        <button
+          onClick={() => onNavigate(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className="px-3 py-1 mx-1 rounded-md bg-white"
+        >
+          <FiArrowRight />
+        </button>
+      </div>
     </div>
   );
 };

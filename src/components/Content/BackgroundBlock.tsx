@@ -5,6 +5,7 @@ interface BackgroundBlockProps {
   img: string;
   title: string;
   children?: ReactNode;
+  onClick?: () => void;
   handleClick: () => void;
 }
 

@@ -21,7 +21,9 @@ const Info = () => {
           <button
             className="btn btn1"
             onClick={() => {
-              router.push("/content");
+              router.push(`${window.location.pathname}/content`, {
+                scroll: false,
+              });
             }}
           >
             Подробнее
