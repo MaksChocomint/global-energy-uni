@@ -3,19 +3,17 @@ import { useSession, signOut } from "next-auth/react";
 import axios from "axios";
 import Container from "@/components/Container";
 import NewDataButton from "./NewDataButton";
-import NewBlockForm from "./NewBlockForm";
-import NewTopicForm from "./NewTopicForm";
-import NewChartForm from "./NewChartForm";
-import NewTextForm from "./NewTextForm";
+import NewBlockForm from "./AddForms/NewBlockForm";
+import NewTopicForm from "./AddForms/NewTopicForm";
+import NewChartForm from "./AddForms/NewChartForm";
+import NewTextForm from "./AddForms/NewTextForm";
 import Login from "./Login";
 import { ClientSafeProvider } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { FiLogOut } from "react-icons/fi";
-import BackArrow from "../UI/BackArrow";
-import UpdateText from "./UpdateText";
-import UpdateChart from "./UpdateChart";
-import DeleteData from "./DeleteData";
 import Controls from "../UI/Controls";
+import UpdateText from "./UpdateForms/UpdateText";
+import UpdateChart from "./UpdateForms/UpdateChart";
 import DeleteComponentForm from "./DeleteData";
 
 type AdminProps = {
@@ -29,9 +27,13 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
   const [adminsExist, setAdminsExist] = useState<boolean>(true);
   const [selectedForm, setSelectedForm] = useState<
     | "block"
+    | "section"
     | "topic"
     | "chart"
     | "text"
+    | "update section"
+    | "update block"
+    | "update topic"
     | "update text"
     | "update chart"
     | "delete"
@@ -55,8 +57,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
   const createUser = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    const form = e.target as HTMLFormElement;
-    const formData = new FormData(form);
+    const formData = new FormData(e.currentTarget);
     const name = formData.get("name") as string;
     const email = formData.get("email") as string;
     const password = formData.get("password") as string;
@@ -85,25 +86,25 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
 
   if (status === "loading" || loading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center tracking-wider text-xl">
-        <div>Загрузка...</div>
+      <div className="flex justify-center items-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
       </div>
     );
   }
 
   if (!session) {
     return (
-      <Container styles="py-0">
+      <Container styles="py-0 bg-white">
         <div className="relative grid place-items-center h-screen w-full px-4">
           <Controls />
           {!adminsExist ? (
             <form
               onSubmit={createUser}
-              className="flex flex-col gap-4 justify-center items-center px-8 py-16 rounded-lg bg-opacity-20 text-2xl w-full max-w-md"
+              className="flex flex-col gap-4 justify-center items-center px-8 py-16 rounded-lg bg-gray-50 shadow-md text-2xl w-full max-w-md"
             >
               <input
                 name="name"
-                className="border-2 px-2 py-1 rounded-md w-full"
+                className="border-2 px-2 py-1 rounded-md w-full bg-white"
                 placeholder="Имя"
                 autoComplete="off"
                 required
@@ -111,7 +112,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
               <input
                 type="email"
                 name="email"
-                className="border-2 px-2 py-1 rounded-md w-full"
+                className="border-2 px-2 py-1 rounded-md w-full bg-white"
                 placeholder="Email"
                 autoComplete="off"
                 required
@@ -119,13 +120,13 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
               <input
                 type="password"
                 name="password"
-                className="border-2 px-2 py-1 rounded-md w-full"
+                className="border-2 px-2 py-1 rounded-md w-full bg-white"
                 placeholder="Пароль"
                 required
               />
               <button
                 type="submit"
-                className="border-2 px-6 py-1 rounded-md"
+                className="border-2 px-6 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white transition duration-300"
                 disabled={loading}
               >
                 {loading ? "Загрузка..." : "Создать админа"}
@@ -133,7 +134,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
             </form>
           ) : (
             <Login
-              onLoginSuccess={() => window.location.reload()} // Reload after successful login
+              onLoginSuccess={() => window.location.reload()}
               providers={providers}
             />
           )}
@@ -146,82 +147,78 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
   }
 
   return (
-    <Container styles="py-0">
+    <Container styles="py-0 bg-white">
       <div className="relative flex flex-col justify-center items-center pb-4">
         <Controls />
         <button
-          className="absolute right-6 top-6 flex items-center gap-2 tracking-wider"
+          className="absolute right-6 top-6 flex items-center gap-2 tracking-wider text-gray-700 hover:text-gray-900 transition duration-300"
           onClick={() => signOut({ callbackUrl: "/admin" })}
         >
           <FiLogOut className="text-xl" />
           Выйти
         </button>
-        <h1 className="font-bold text-3xl mt-16 mb-6">Админ панель</h1>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 justify-items-center">
-          <NewDataButton
-            text="Новый блок"
-            onClick={() => setSelectedForm("block")}
-          />
-          <NewDataButton
-            text="Новый топик"
-            onClick={() => setSelectedForm("topic")}
-          />
-          <NewDataButton
-            text="Новый текст"
-            onClick={() => setSelectedForm("text")}
-          />
-          <NewDataButton
-            text="Новый график"
-            onClick={() => setSelectedForm("chart")}
-          />
-          <NewDataButton
-            text="Обновить текст"
-            onClick={() => setSelectedForm("update text")}
-          />
-          <NewDataButton
-            text="Обновить график"
-            onClick={() => setSelectedForm("update chart")}
-          />
-          <NewDataButton
-            text="Удалить данные"
-            onClick={() => setSelectedForm("delete")}
-          />
+        <div className="fixed left-0 top-1/2 -translate-y-1/2 p-3 border-2 rounded-r-xl border-l-0 bg-white shadow-md">
+          <h1 className="font-bold text-center text-2xl mb-2 text-gray-800">
+            Админ панель
+          </h1>
+          <div className="grid grid-cols-1 gap-2 justify-items-center">
+            <NewDataButton
+              text="Новая секция"
+              onClick={() => setSelectedForm("section")}
+            />
+            <NewDataButton
+              text="Новый блок"
+              onClick={() => setSelectedForm("block")}
+            />
+            <NewDataButton
+              text="Новый топик"
+              onClick={() => setSelectedForm("topic")}
+            />
+            <NewDataButton
+              text="Новый текст"
+              onClick={() => setSelectedForm("text")}
+            />
+            <NewDataButton
+              text="Новый график"
+              onClick={() => setSelectedForm("chart")}
+            />
+            <br />
+            <NewDataButton
+              text="Обновить секцию"
+              onClick={() => setSelectedForm("update section")}
+            />
+            <NewDataButton
+              text="Обновить блок"
+              onClick={() => setSelectedForm("update block")}
+            />
+            <NewDataButton
+              text="Обновить топик"
+              onClick={() => setSelectedForm("update topic")}
+            />
+            <NewDataButton
+              text="Обновить текст"
+              onClick={() => setSelectedForm("update text")}
+            />
+            <NewDataButton
+              text="Обновить график"
+              onClick={() => setSelectedForm("update chart")}
+            />
+            <br />
+            <NewDataButton
+              text="Удалить данные"
+              onClick={() => setSelectedForm("delete")}
+            />
+          </div>
         </div>
-        {selectedForm === "block" && (
-          <div className="mt-8">
-            <NewBlockForm />
-          </div>
-        )}
-        {selectedForm === "topic" && (
-          <div className="mt-8">
-            <NewTopicForm />
-          </div>
-        )}
-        {selectedForm === "text" && (
-          <div className="mt-8">
-            <NewTextForm />
-          </div>
-        )}
-        {selectedForm === "chart" && (
-          <div className="mt-8">
-            <NewChartForm />
-          </div>
-        )}
-        {selectedForm === "update text" && (
-          <div className="mt-8">
-            <UpdateText />
-          </div>
-        )}
-        {selectedForm === "update chart" && (
-          <div className="mt-8">
-            <UpdateChart />
-          </div>
-        )}
-        {selectedForm === "delete" && (
-          <div className="mt-8">
-            <DeleteComponentForm />
-          </div>
-        )}
+        <div className="mt-12 w-full flex items-center justify-center">
+          {selectedForm === "block" && <NewBlockForm />}
+          {selectedForm === "topic" && <NewTopicForm />}
+          {selectedForm === "text" && <NewTextForm />}
+          {selectedForm === "chart" && <NewChartForm />}
+          {selectedForm === "update text" && <UpdateText />}
+          {selectedForm === "update chart" && <UpdateChart />}
+          {selectedForm === "delete" && <DeleteComponentForm />}
+        </div>
       </div>
     </Container>
   );

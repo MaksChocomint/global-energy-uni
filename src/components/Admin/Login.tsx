@@ -50,7 +50,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, providers }) => {
           type="text"
           name="identifier"
           className="border-2 px-2 py-1 rounded-md w-full"
-          placeholder="имя или email"
+          placeholder="Имя или email"
           autoComplete="off"
           required
         />
@@ -58,7 +58,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, providers }) => {
           type="password"
           name="password"
           className="border-2 px-2 py-1 rounded-md w-full"
-          placeholder="пароль"
+          placeholder="Пароль"
           required
         />
         <button
@@ -66,7 +66,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, providers }) => {
           className="border-2 px-6 py-1 rounded-md w-full transition-colors hover:text-bone-white"
           disabled={loading}
         >
-          {loading ? "загрузка..." : "войти"}
+          {loading ? "Загрузка..." : "Войти"}
         </button>
       </form>
       {isModalOpen && (

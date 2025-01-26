@@ -1,29 +1,55 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 import Container from "../Container";
 import ChartComponent from "./ChartComponent";
-import { Topic, Chart, Text } from "@/types/blockTypes";
+import { Topic, Chart, Text, Block } from "@/types/blockTypes";
 import Controls from "../UI/Controls";
 import TopicNavigation from "./TopicNavigation";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { FaFileDownload } from "react-icons/fa";
 import axios from "axios";
-
-interface BlockDisplayProps {
-  blockId: string;
-}
+import { fetchSection } from "@/utils/fetchSection";
+import { useRouter } from "next/navigation";
+import { useSectionStore } from "@/store/store";
 
 type Item = Chart | Text;
 
-const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
+const BlockDisplay = ({
+  blockId,
+  sectionName,
+}: {
+  blockId: string;
+  sectionName: string; // params теперь Promise
+}) => {
+  const [isLoading, setIsLoading] = useState(true); // Состояние для загрузки
+  const { section, setSection } = useSectionStore();
+  const [currentBlock, setCurrentBlock] = useState<Block | null>(null);
   const [allTopics, setAllTopics] = useState<Topic[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [totalTopics, setTotalTopics] = useState(0);
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
   const [isPDFGenerating, setIsPDFGenerating] = useState(false);
   const [blockNotFound, setBlockNotFound] = useState(false);
   const limit = 3; // Количество топиков на странице
+
+  useEffect(() => {
+    if (section) {
+      const foundBlock = section.blocks.find(
+        (block) => block.id.toString() === blockId
+      );
+
+      if (foundBlock) {
+        setCurrentBlock(foundBlock);
+        setAllTopics(foundBlock.topics);
+        setTotalTopics(foundBlock.topics.length);
+      } else {
+        setBlockNotFound(true);
+      }
+      setIsLoading(false);
+    } else {
+      fetchSection(sectionName, setIsLoading, setSection);
+    }
+  }, [section, blockId]);
 
   // Отключение скроллинга при генерации PDF
   useEffect(() => {
@@ -33,27 +59,6 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
       document.body.style.overflow = "auto";
     }
   }, [isPDFGenerating]);
-
-  useEffect(() => {
-    const fetchTopics = async () => {
-      try {
-        const res = await axios.get(`/api/blocks/${blockId}`);
-        if (res.status !== 200) throw new Error("Block not found");
-
-        const block = res.data;
-
-        setAllTopics(block.topics);
-        setTotalTopics(block.topics.length);
-        setIsLoading(false);
-      } catch (error) {
-        console.error("Error loading data:", error);
-        setBlockNotFound(true);
-        setIsLoading(false);
-      }
-    };
-
-    fetchTopics();
-  }, [blockId]);
 
   useEffect(() => {
     if (!isPDFGenerating) {
@@ -237,8 +242,8 @@ const BlockDisplay: React.FC<BlockDisplayProps> = ({ blockId }) => {
       <Controls />
 
       {isLoading ? (
-        <div className="text-xl h-full w-full flex items-center justify-center">
-          <div>Загрузка...</div>
+        <div className="flex justify-center items-center h-screen">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
         </div>
       ) : blockNotFound ? (
         <div className="text-xl h-full w-full flex items-center justify-center">

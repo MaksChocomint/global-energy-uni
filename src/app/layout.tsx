@@ -6,8 +6,8 @@ import ClientWrapper from "@/components/ClientWrapper";
 const sofiaSans = Sofia_Sans_Semi_Condensed({ subsets: ["cyrillic", "latin"] });
 
 export const metadata: Metadata = {
-  title: "Глобальный прогноз развития энергетики",
-  description: "Индустрия 4.0: Драйверы глобальных изменений энергетики России",
+  title: "Mining Charts",
+  description: "Mining charts upload",
 };
 
 export default function RootLayout({

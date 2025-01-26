@@ -21,18 +21,19 @@ export interface Text {
 export interface Topic {
   id: number;
   name: string;
-  blockId: number;
-  blockName: string;
   texts: Text[];
   charts: Chart[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
+  blockId: number; // Добавьте это поле, если оно есть в данных
+  blockName?: string; // Добавьте это поле, если оно есть в данных
 }
 
 export interface Block {
   id: number;
   name: string;
+  imageUrl?: string;
   topics: Topic[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

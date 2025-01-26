@@ -1,29 +1,22 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+// Тип для параметров
 interface Params {
-  id: string; // Динамический параметр [id]
+  linkName: string; // Динамический параметр [linkName]
 }
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<Params> }
+  { params }: { params: Promise<Params> } // Параметры не являются Promise
 ) {
   try {
-    const { id } = await params;
+    const { linkName } = await params; // Получаем linkName из параметров
 
-    // Проверяем, что id является числом
-    if (isNaN(Number(id))) {
-      return NextResponse.json(
-        { message: "Некорректный ID секции" },
-        { status: 400 }
-      );
-    }
-
-    // Получаем секцию по её id
+    // Получаем секцию по её linkName
     const section = await prisma.section.findUnique({
       where: {
-        id: Number(id), // Фильтруем по id секции
+        linkName: linkName, // Фильтруем по linkName
       },
       include: {
         blocks: {
@@ -39,6 +32,7 @@ export async function GET(
       },
     });
 
+    // Если секция не найдена, возвращаем 404
     if (!section) {
       return NextResponse.json(
         { message: "Секция не найдена" },
@@ -49,6 +43,7 @@ export async function GET(
     // Возвращаем секцию с её блоками и топиками
     return NextResponse.json(section, { status: 200 });
   } catch (error) {
+    console.error("Ошибка при получении секции:", error); // Логируем ошибку
     return NextResponse.json(
       { message: "Ошибка сервера" },
       { status: 500 }
