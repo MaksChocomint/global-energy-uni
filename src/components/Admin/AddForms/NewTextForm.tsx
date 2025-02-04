@@ -47,14 +47,11 @@ const NewTextForm: React.FC = () => {
   };
 
   return (
-    <>
-      <form
-        onSubmit={handleSubmit}
-        className="w-[600px] mx-auto bg-bone-white shadow-md border rounded-lg p-8 space-y-6"
-      >
-        <h2 className="text-3xl font-bold text-center">Новый текст</h2>
-        <div>
-          <label htmlFor="content" className="block text-lg">
+    <div className="w-full max-w-4xl bg-white p-8 rounded-lg mx-auto">
+      <form onSubmit={handleSubmit} className="space-y-6 w-full">
+        <h2 className="text-3xl font-bold text-center mb-6">Новый текст</h2>
+        <div className="w-full">
+          <label htmlFor="content" className="block text-lg mb-2">
             Содержание текста:
           </label>
           <textarea
@@ -62,11 +59,11 @@ const NewTextForm: React.FC = () => {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             required
-            className="mt-1 block h-96 w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full h-96 px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           />
         </div>
-        <div>
-          <label htmlFor="topic" className="block text-lg">
+        <div className="w-full">
+          <label htmlFor="topic" className="block text-lg mb-2">
             Топик:
           </label>
           <select
@@ -74,7 +71,7 @@ const NewTextForm: React.FC = () => {
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="" disabled>
               Выберите топик
@@ -86,22 +83,23 @@ const NewTextForm: React.FC = () => {
             ))}
           </select>
         </div>
-        <button
-          type="submit"
-          className="w-full py-3 px-4 text-bone-white font-medium text-lg rounded-md shadow-sm"
-        >
-          Создать текст
-        </button>
+        <div className="w-full flex justify-center">
+          <button
+            type="submit"
+            className="max-w-[300px] bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-12 rounded-md transition duration-300"
+          >
+            Создать текст
+          </button>
+        </div>
       </form>
       {isModalOpen && (
         <MessageModal
           message={message}
           onClose={handleCloseModal}
-          buttonColor="white"
           isOpen={isModalOpen}
         />
       )}
-    </>
+    </div>
   );
 };
 

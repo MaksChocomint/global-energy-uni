@@ -10,7 +10,7 @@ import NewTextForm from "./AddForms/NewTextForm";
 import Login from "./Login";
 import { ClientSafeProvider } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { FiLogOut } from "react-icons/fi";
+import { FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import Controls from "../UI/Controls";
 import UpdateText from "./UpdateForms/UpdateText";
 import UpdateChart from "./UpdateForms/UpdateChart";
@@ -40,6 +40,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
     | null
   >(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isPanelOpen, setIsPanelOpen] = useState<boolean>(true); // Состояние для управления видимостью панели
 
   useEffect(() => {
     const checkAdmins = async () => {
@@ -151,17 +152,34 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
       <div className="relative flex flex-col justify-center items-center pb-4">
         <Controls />
         <button
-          className="absolute right-6 top-6 flex items-center gap-2 tracking-wider text-gray-700 hover:text-gray-900 transition duration-300"
+          className="absolute right-6 top-10 flex items-center gap-2 tracking-wider text-gray-700 hover:text-gray-900 transition duration-300"
           onClick={() => signOut({ callbackUrl: "/admin" })}
         >
           <FiLogOut className="text-xl" />
           Выйти
         </button>
-        <div className="fixed left-0 top-1/2 -translate-y-1/2 p-3 border-2 rounded-r-xl border-l-0 bg-white shadow-md">
+        {/* Кнопка для открытия/закрытия панели */}
+
+        {/* Панель админа */}
+        <div
+          className={`fixed w-44 left-0 top-1/2 -translate-y-1/2 p-3 border-2 rounded-r-xl border-l-0 bg-white shadow-md transition-transform duration-300 ${
+            isPanelOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <button
+            className="absolute left-44 top-1/4 -translate-y-1/2 p-3 bg-gray-100 border-2 border-gray-200 rounded-r-xl border-l-0 shadow-md z-50"
+            onClick={() => setIsPanelOpen(!isPanelOpen)}
+          >
+            {isPanelOpen ? (
+              <FiX className="text-xl" />
+            ) : (
+              <FiMenu className="text-xl" />
+            )}
+          </button>
           <h1 className="font-bold text-center text-2xl mb-2 text-gray-800">
             Админ панель
           </h1>
-          <div className="grid grid-cols-1 gap-2 justify-items-center">
+          <div className="grid grid-cols-1 3xl:gap-2 justify-items-center">
             <NewDataButton
               text="Новая секция"
               onClick={() => setSelectedForm("section")}

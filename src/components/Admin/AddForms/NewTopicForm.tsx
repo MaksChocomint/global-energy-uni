@@ -47,14 +47,11 @@ const NewTopicForm: React.FC = () => {
   };
 
   return (
-    <>
-      <form
-        onSubmit={handleSubmit}
-        className="w-[600px] mx-auto bg-bone-white shadow-md border rounded-lg p-8 space-y-6"
-      >
-        <h2 className="text-3xl font-bold text-center">Новый топик</h2>
-        <div>
-          <label htmlFor="name" className="block text-lg">
+    <div className="w-full max-w-4xl bg-white p-8 rounded-lg mx-auto">
+      <form onSubmit={handleSubmit} className="space-y-6 w-full">
+        <h2 className="text-3xl font-bold text-center mb-6">Новый топик</h2>
+        <div className="w-full">
+          <label htmlFor="name" className="block text-lg mb-2">
             Название топика:
           </label>
           <input
@@ -64,11 +61,11 @@ const NewTopicForm: React.FC = () => {
             autoComplete="off"
             onChange={(e) => setName(e.target.value)}
             required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           />
         </div>
-        <div>
-          <label htmlFor="block" className="block text-lg">
+        <div className="w-full">
+          <label htmlFor="block" className="block text-lg mb-2">
             Блок:
           </label>
           <select
@@ -76,7 +73,7 @@ const NewTopicForm: React.FC = () => {
             value={block}
             onChange={(e) => setBlock(e.target.value)}
             required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="" disabled>
               Выберите блок
@@ -88,22 +85,23 @@ const NewTopicForm: React.FC = () => {
             ))}
           </select>
         </div>
-        <button
-          type="submit"
-          className="w-full py-3 px-4 font-medium text-lg rounded-md shadow-sm"
-        >
-          Создать топик
-        </button>
+        <div className="w-full flex justify-center">
+          <button
+            type="submit"
+            className="max-w-[300px] bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-12 rounded-md transition duration-300"
+          >
+            Создать топик
+          </button>
+        </div>
       </form>
       {isModalOpen && (
         <MessageModal
           message={message}
           onClose={handleCloseModal}
-          buttonColor="white"
           isOpen={isModalOpen}
         />
       )}
-    </>
+    </div>
   );
 };
 

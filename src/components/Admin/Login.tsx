@@ -73,7 +73,6 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, providers }) => {
         <MessageModal
           message={error}
           onClose={handleCloseModal}
-          buttonColor="white"
           isOpen={isModalOpen}
         />
       )}

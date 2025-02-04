@@ -116,7 +116,6 @@ const DeleteComponentForm: React.FC = () => {
         <MessageModal
           message={message}
           onClose={handleCloseModal}
-          buttonColor="white"
           isOpen={isModalOpen}
         />
       )}

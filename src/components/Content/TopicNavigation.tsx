@@ -18,7 +18,7 @@ const TopicNavigation: React.FC<TopicNavigationProps> = ({
         <button
           onClick={() => onNavigate(currentPage - 1)}
           disabled={currentPage === 1}
-          className="px-3 py-1 mx-1 rounded-md bg-white"
+          className="pr-3 py-1 mx-1 rounded-md bg-white"
         >
           <FiArrowLeft />
         </button>
@@ -38,7 +38,7 @@ const TopicNavigation: React.FC<TopicNavigationProps> = ({
         <button
           onClick={() => onNavigate(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="px-3 py-1 mx-1 rounded-md bg-white"
+          className="pl-3 py-1 mx-1 rounded-md bg-white"
         >
           <FiArrowRight />
         </button>

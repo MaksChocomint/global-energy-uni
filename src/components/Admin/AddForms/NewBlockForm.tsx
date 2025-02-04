@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import MessageModal from "@/components/UI/MessageModal";
 
@@ -6,9 +6,10 @@ const NewBlockForm = () => {
   const [name, setName] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [sectionId, setSectionId] = useState("");
-  const [sections, setSections] = useState<{ id: string; name: string }[]>([]); // Список секций
+  const [sections, setSections] = useState<{ id: string; name: string }[]>([]);
   const [message, setMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null); // Ref для файлового инпута
 
   // Загрузка списка секций при монтировании компонента
   useEffect(() => {
@@ -32,6 +33,7 @@ const NewBlockForm = () => {
     e.preventDefault();
 
     const formData = new FormData();
+    formData.append("folder", "energy/blocks");
     formData.append("name", name);
     formData.append("sectionId", sectionId);
     if (image) {
@@ -62,6 +64,10 @@ const NewBlockForm = () => {
       setName("");
       setImage(null);
       setSectionId("");
+      // Очистка поля файла
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
@@ -108,12 +114,25 @@ const NewBlockForm = () => {
           <label htmlFor="image" className="block text-lg mb-2">
             Изображение:
           </label>
-          <input
-            type="file"
-            id="image"
-            onChange={(e) => setImage(e.target.files?.[0] || null)}
-            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
-          />
+          <div className="flex items-center gap-4">
+            <input
+              type="file"
+              id="image"
+              ref={fileInputRef}
+              onChange={(e) => setImage(e.target.files?.[0] || null)}
+              className="hidden" // Скрываем стандартный инпут
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()} // Открываем диалог выбора файла
+              className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-md transition duration-300"
+            >
+              Выберите файл
+            </button>
+            {image && (
+              <span className="text-gray-700">{image.name}</span> // Показываем имя выбранного файла
+            )}
+          </div>
         </div>
         <div className="w-full flex justify-center">
           <button
@@ -128,7 +147,6 @@ const NewBlockForm = () => {
         <MessageModal
           message={message}
           onClose={handleCloseModal}
-          buttonColor="white"
           isOpen={isModalOpen}
         />
       )}

@@ -3,9 +3,9 @@
 import Container from "@/components/Container";
 import { Section } from "@prisma/client"; // Импортируем тип Section из Prisma
 import axios from "axios";
-import { useRouter } from "next/navigation";
+
 import React, { useEffect, useState } from "react";
-import { RiAdminFill } from "react-icons/ri";
+
 import { SectionCard } from "@/components/SectionCard";
 import AdminButton from "@/components/Admin/AdminButton";
 
@@ -38,7 +38,7 @@ const Main = () => {
       </div>
       {isLoading ? (
         <div className="animate-pulse flex space-x-4 mt-24">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-8 justify-center items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-2 3xl:grid-cols-3 gap-8 justify-center items-center">
             <div className="h-64 bg-gray-300 rounded"></div>
             <div className="h-64 bg-gray-300 rounded"></div>
             <div className="h-64 bg-gray-300 rounded"></div>
@@ -52,7 +52,7 @@ const Main = () => {
         </div>
       ) : (
         <div className="mt-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-8 justify-center items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 3xl:grid-cols-3 gap-8 justify-center items-center">
             {sections.map((section) => (
               <SectionCard key={section.id} section={section} />
             ))}

@@ -1,15 +1,13 @@
-import React, { useState, useEffect, use } from "react";
+import React, { useState, useEffect } from "react";
 import Container from "../Container";
 import ChartComponent from "./ChartComponent";
-import { Topic, Chart, Text, Block } from "@/types/blockTypes";
+import { Topic, Text, Block, Chart } from "@/types/blockTypes";
 import Controls from "../UI/Controls";
 import TopicNavigation from "./TopicNavigation";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { FaFileDownload } from "react-icons/fa";
-import axios from "axios";
 import { fetchSection } from "@/utils/fetchSection";
-import { useRouter } from "next/navigation";
 import { useSectionStore } from "@/store/store";
 
 type Item = Chart | Text;
@@ -34,7 +32,7 @@ const BlockDisplay = ({
 
   useEffect(() => {
     if (section) {
-      const foundBlock = section.blocks.find(
+      const foundBlock: Block | undefined = section.blocks?.find(
         (block) => block.id.toString() === blockId
       );
 
@@ -255,7 +253,7 @@ const BlockDisplay = ({
         </div>
       ) : (
         <>
-          <div className="flex justify-between w-full items-center">
+          <div className="flex justify-between w-full items-center mt-12 lg:mt-0">
             <TopicNavigation
               currentPage={page}
               totalPages={totalPages}
