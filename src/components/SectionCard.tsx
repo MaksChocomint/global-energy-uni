@@ -15,7 +15,7 @@ export const SectionCard: React.FC<SectionCardProps> = ({ section }) => {
     <motion.div
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="relative h-64 group w-full bg-gray-300 flex items-center justify-center rounded-lg cursor-pointer"
+      className="relative h-64 group w-full bg-gray-300 flex rounded-lg cursor-pointer"
       onClick={() => router.push(`/${section.linkName}`)}
     >
       <Image
@@ -27,9 +27,9 @@ export const SectionCard: React.FC<SectionCardProps> = ({ section }) => {
         quality={100}
         className="absolute inset-0 z-0 transition-transform duration-500 ease-in-out group-hover:blur-sm group-hover:scale-105"
       />
-      <div className="relative z-10 flex items-center h-full">
-        <div className="w-2/3 bg-sky-800 bg-opacity-70 p-4 transition-all duration-500 ease-in-out group-hover:bg-opacity-80 group-hover:scale-105">
-          <h2 className="font-bold text-3xl text-white">{section.name}</h2>
+      <div className="relative z-10 flex items-center h-full w-full">
+        <div className="ml-2 bg-sky-800 w-2/3 bg-opacity-70 p-4 transition-all duration-500 ease-in-out group-hover:bg-opacity-80 group-hover:scale-105">
+          <h2 className="font-bold text-3xl text-white ">{section.name}</h2>
         </div>
       </div>
     </motion.div>

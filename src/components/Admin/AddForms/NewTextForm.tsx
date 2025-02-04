@@ -12,7 +12,7 @@ const NewTextForm: React.FC = () => {
   useEffect(() => {
     const fetchTopics = async () => {
       try {
-        const response = await axios.get("/api/getTopics");
+        const response = await axios.get("/api/topics");
         setTopics(response.data);
       } catch (error) {
         console.error("Ошибка при загрузке топиков", error);
@@ -30,7 +30,7 @@ const NewTextForm: React.FC = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post("/api/createText", {
+      const response = await axios.post("/api/texts", {
         content,
         topicId: topic,
       });

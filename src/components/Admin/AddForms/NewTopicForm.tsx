@@ -12,7 +12,7 @@ const NewTopicForm: React.FC = () => {
   useEffect(() => {
     const fetchBlocks = async () => {
       try {
-        const response = await axios.get("/api/getBlocks");
+        const response = await axios.get("/api/blocks");
         setBlocks(response.data);
       } catch (error) {
         console.error("Ошибка при загрузке блоков", error);
@@ -30,7 +30,7 @@ const NewTopicForm: React.FC = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.post("/api/createTopic", {
+      const response = await axios.post("/api/topics", {
         name,
         blockId: block,
       });

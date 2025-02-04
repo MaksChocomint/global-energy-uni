@@ -49,7 +49,7 @@ const NewBlockForm = () => {
 
       const imageUrl = uploadResponse.data.imageURL;
 
-      const response = await axios.post("/api/createBlock", {
+      const response = await axios.post("/api/blocks", {
         name,
         imageUrl,
         sectionId,

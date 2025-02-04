@@ -34,8 +34,8 @@ const ContentMain = ({
           <div className="flex justify-center items-center h-screen">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
           </div>
-        ) : (
-          section?.blocks.map((block) => {
+        ) : section?.blocks && section.blocks.length > 0 ? (
+          section.blocks.map((block) => {
             blockCounter += 1;
             return (
               <BackgroundBlock
@@ -53,6 +53,12 @@ const ContentMain = ({
               ></BackgroundBlock>
             );
           })
+        ) : (
+          <div className="flex justify-center items-center h-screen">
+            <p className="text-2xl text-gray-500">
+              В этом разделе пока нет блоков.
+            </p>
+          </div>
         )}
       </Container>
     </div>

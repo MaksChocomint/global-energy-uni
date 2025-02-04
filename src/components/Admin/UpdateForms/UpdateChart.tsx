@@ -47,7 +47,7 @@ const UpdateChart: React.FC = () => {
   useEffect(() => {
     const fetchCharts = async () => {
       try {
-        const response = await axios.get("/api/getCharts");
+        const response = await axios.get("/api/charts");
         setCharts(response.data);
       } catch (error) {
         console.error("Ошибка при загрузке графиков", error);
@@ -56,7 +56,7 @@ const UpdateChart: React.FC = () => {
 
     const fetchTopics = async () => {
       try {
-        const response = await axios.get("/api/getTopics");
+        const response = await axios.get("/api/topics");
         setTopics(response.data);
       } catch (error) {
         console.error("Ошибка при загрузке топиков", error);
@@ -70,7 +70,7 @@ const UpdateChart: React.FC = () => {
   const handleChartChange = async (chartId: string) => {
     setSelectedChart(chartId);
     try {
-      const response = await axios.get(`/api/getChart/${chartId}`);
+      const response = await axios.get(`/api/charts/${chartId}`);
       const chartData = response.data;
 
       setName(chartData.name);
@@ -296,7 +296,7 @@ const UpdateChart: React.FC = () => {
           };
 
     try {
-      const response = await axios.put(`/api/updateChart`, {
+      const response = await axios.put(`/api/charts`, {
         id: selectedChart,
         name,
         type: chartData.datasets[0].type?.toUpperCase(),

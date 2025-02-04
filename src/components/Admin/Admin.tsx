@@ -15,6 +15,11 @@ import Controls from "../UI/Controls";
 import UpdateText from "./UpdateForms/UpdateText";
 import UpdateChart from "./UpdateForms/UpdateChart";
 import DeleteComponentForm from "./DeleteData";
+import NewSectionForm from "./AddForms/NewSectionForm";
+import UpdateBlockForm from "./UpdateForms/UpdateBlock";
+import UpdateTopicForm from "./UpdateForms/UpdateTopic";
+import UpdateSectionForm from "./UpdateForms/UpdateSection";
+import UpdateTextForm from "./UpdateForms/UpdateText";
 
 type AdminProps = {
   providers: Record<string, ClientSafeProvider> | null;
@@ -181,7 +186,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
           </h1>
           <div className="grid grid-cols-1 3xl:gap-2 justify-items-center">
             <NewDataButton
-              text="Новая секция"
+              text="Новый раздел"
               onClick={() => setSelectedForm("section")}
             />
             <NewDataButton
@@ -202,7 +207,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
             />
             <br />
             <NewDataButton
-              text="Обновить секцию"
+              text="Обновить раздел"
               onClick={() => setSelectedForm("update section")}
             />
             <NewDataButton
@@ -229,12 +234,16 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
           </div>
         </div>
         <div className="mt-12 w-full flex items-center justify-center">
+          {selectedForm === "section" && <NewSectionForm />}
           {selectedForm === "block" && <NewBlockForm />}
           {selectedForm === "topic" && <NewTopicForm />}
           {selectedForm === "text" && <NewTextForm />}
           {selectedForm === "chart" && <NewChartForm />}
-          {selectedForm === "update text" && <UpdateText />}
+          {selectedForm === "update text" && <UpdateTextForm />}
           {selectedForm === "update chart" && <UpdateChart />}
+          {selectedForm === "update section" && <UpdateSectionForm />}
+          {selectedForm === "update block" && <UpdateBlockForm />}
+          {selectedForm === "update topic" && <UpdateTopicForm />}
           {selectedForm === "delete" && <DeleteComponentForm />}
         </div>
       </div>

@@ -59,7 +59,7 @@ const NewChartForm: React.FC = () => {
   useEffect(() => {
     const fetchTopics = async () => {
       try {
-        const response = await axios.get("/api/getTopics");
+        const response = await axios.get("/api/topics");
         setTopics(response.data);
       } catch (error) {
         console.error("Ошибка при загрузке топиков", error);
@@ -401,7 +401,7 @@ const NewChartForm: React.FC = () => {
           };
 
     try {
-      const response = await axios.post("/api/createChart", {
+      const response = await axios.post("/api/charts", {
         name,
         type: chartData.datasets[0].type.toUpperCase(),
         data: chartData,

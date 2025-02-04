@@ -5,158 +5,83 @@ import MessageModal from "@/components/UI/MessageModal";
 const UpdateTextForm: React.FC = () => {
   const [textId, setTextId] = useState("");
   const [content, setContent] = useState("");
-  const [topic, setTopic] = useState("");
-  const [topics, setTopics] = useState<{ id: string; name: string }[]>([]);
-  const [texts, setTexts] = useState<
-    { id: string; content: string; topicId: string }[]
-  >([]);
+  const [texts, setTexts] = useState<{ id: string; content: string }[]>([]);
   const [message, setMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    const fetchTopics = async () => {
-      try {
-        const response = await axios.get("/api/getTopics");
-        setTopics(response.data);
-      } catch (error) {
-        console.error("Ошибка при загрузке топиков", error);
-      }
-    };
-
-    const fetchTexts = async () => {
-      try {
-        const response = await axios.get("/api/getTexts");
-        setTexts(response.data);
-      } catch (error) {
-        console.error("Ошибка при загрузке текстов", error);
-      }
-    };
-
-    fetchTopics();
-    fetchTexts();
+    axios.get("/api/texts").then((res) => setTexts(res.data));
   }, []);
 
   useEffect(() => {
-    if (textId) {
-      const selectedText = texts.find((text) => text.id == textId);
-
-      if (selectedText) {
-        setContent(selectedText.content);
-        setTopic(selectedText.topicId);
-        console.log("Selected text content set:", selectedText.content); // Log selected text content
-      }
-    }
+    const selectedText = texts.find((t) => Number(t.id) === Number(textId));
+    if (selectedText) setContent(selectedText.content);
   }, [textId, texts]);
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     try {
-      await axios.put("/api/updateText", {
-        textId,
-        content,
-        topicId: topic,
-      });
-
-      setMessage("Текст обновлен успешно");
-
-      // Update texts state with the new content
-      setTexts((prevTexts) =>
-        prevTexts.map((text) =>
-          text.id === textId ? { ...text, content } : text
-        )
-      );
-    } catch (error) {
-      console.error(error);
+      await axios.put("/api/texts", { textId, content });
+      setMessage("Текст успешно обновлён");
+    } catch {
       setMessage("Ошибка при обновлении текста");
     } finally {
       setIsModalOpen(true);
-      setContent("");
-      setTopic("");
-      setTextId("");
     }
   };
 
   return (
-    <>
-      <form
-        onSubmit={handleUpdate}
-        className="w-[600px] mx-auto bg-bone-white shadow-md border rounded-lg p-8 space-y-6"
-      >
-        <h2 className="text-3xl font-bold text-center">Обновить текст</h2>
-        <div>
-          <label htmlFor="textId" className="block text-lg">
-            Выберите текст:
-          </label>
+    <div className="w-full max-w-4xl bg-white p-8 rounded-lg mx-auto">
+      <form onSubmit={handleSubmit} className="space-y-6 w-full">
+        <h2 className="text-3xl font-bold text-center mb-6">Обновить текст</h2>
+
+        <div className="w-full">
+          <label className="block text-lg mb-2">Выберите текст:</label>
           <select
-            id="textId"
             value={textId}
             onChange={(e) => setTextId(e.target.value)}
             required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="" disabled>
-              Выберите текст для обновления
+              Выберите текст
             </option>
-            {texts.map((text) => (
-              <option key={text.id} value={text.id}>
-                {text.content.substring(0, 70)}...
+            {texts.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.content.substring(0, 30)}...
               </option>
             ))}
           </select>
         </div>
-        <div>
-          <label htmlFor="content" className="block text-lg">
-            Содержание текста:
-          </label>
+
+        <div className="w-full">
+          <label className="block text-lg mb-2">Содержание текста:</label>
           <textarea
-            id="content"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             required
-            className="mt-1 block h-96 w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full h-96 px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           />
         </div>
-        <div>
-          <label htmlFor="topic" className="block text-lg">
-            Топик:
-          </label>
-          <select
-            id="topic"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+
+        <div className="w-full flex justify-center">
+          <button
+            type="submit"
+            className="max-w-[300px] bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-12 rounded-md transition duration-300"
           >
-            <option value="" disabled>
-              Выберите топик
-            </option>
-            {topics.map((topic) => (
-              <option key={topic.id} value={topic.id}>
-                {topic.name}
-              </option>
-            ))}
-          </select>
+            Обновить текст
+          </button>
         </div>
-        <button
-          type="submit"
-          className="w-full py-3 px-4 text-bone-white font-medium text-lg rounded-md shadow-sm"
-        >
-          Обновить текст
-        </button>
       </form>
+
       {isModalOpen && (
         <MessageModal
           message={message}
-          onClose={handleCloseModal}
+          onClose={() => setIsModalOpen(false)}
           isOpen={isModalOpen}
         />
       )}
-    </>
+    </div>
   );
 };
 
