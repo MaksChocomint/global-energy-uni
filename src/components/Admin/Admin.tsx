@@ -132,7 +132,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
               />
               <button
                 type="submit"
-                className="border-2 px-6 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white transition duration-300"
+                className="max-w-[300px] bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-12 rounded-md transition duration-300"
                 disabled={loading}
               >
                 {loading ? "Загрузка..." : "Создать админа"}
