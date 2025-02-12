@@ -106,7 +106,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
           {!adminsExist ? (
             <form
               onSubmit={createUser}
-              className="flex flex-col gap-4 justify-center items-center px-8 py-16 rounded-lg shadow-md text-2xl w-full max-w-md"
+              className="flex flex-col gap-4 justify-center items-center px-8 py-16 rounded-lg text-2xl w-full max-w-md"
             >
               <input
                 name="name"
