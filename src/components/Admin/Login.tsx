@@ -63,7 +63,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, providers }) => {
         />
         <button
           type="submit"
-          className="border-2 px-6 py-1 rounded-md w-full transition-colors hover:text-bone-white"
+          className="max-w-[300px] bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-12 rounded-md transition duration-300"
           disabled={loading}
         >
           {loading ? "Загрузка..." : "Войти"}
