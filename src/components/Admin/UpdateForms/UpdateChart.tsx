@@ -43,6 +43,32 @@ const UpdateChart: React.FC = () => {
   const [predictions, setPredictions] = useState<ModelPrediction[]>([]);
   const [nextYear, setNextYear] = useState<number | null>(null);
   const [previewChart, setPreviewChart] = useState<Chart | null>(null);
+  const [predictionMessage, setPredictionMessage] = useState(""); // Новое состояние для сообщения о предсказании
+
+  const hexToRgb = (hex: string): string => {
+    // Убираем символ #, если он есть
+    hex = hex.replace(/^#/, "");
+
+    // Преобразуем HEX в RGB
+    const bigint = parseInt(hex, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+
+    return `rgb(${r}, ${g}, ${b})`;
+  };
+
+  const rgbToHex = (rgb: string): string => {
+    // Извлекаем значения r, g, b из строки rgb(r, g, b)
+    const [r, g, b] = rgb
+      .replace("rgb(", "")
+      .replace(")", "")
+      .split(",")
+      .map((num) => parseInt(num.trim(), 10));
+
+    // Преобразуем в HEX
+    return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+  };
 
   useEffect(() => {
     const fetchCharts = async () => {
@@ -148,6 +174,7 @@ const UpdateChart: React.FC = () => {
   };
 
   const handleCloseModal = () => {
+    setPredictionMessage("");
     setIsModalOpen(false);
   };
 
@@ -253,7 +280,7 @@ const UpdateChart: React.FC = () => {
                 },
               },
             },
-            indexAxis: indexAxis ? "y" : "x", // Add indexAxis based on state
+            indexAxis: indexAxis ? "y" : "x",
           }
         : {
             responsive,
@@ -292,7 +319,7 @@ const UpdateChart: React.FC = () => {
                     stacked: yStacked,
                   },
             },
-            indexAxis: indexAxis ? "y" : "x", // Add indexAxis based on state
+            indexAxis: indexAxis ? "y" : "x",
           };
 
     try {
@@ -304,25 +331,26 @@ const UpdateChart: React.FC = () => {
         options: type !== "doughnut" ? chartOptions : null,
         topicId: topic,
       });
-
-      setMessage("График обновлен успешно");
+      setPredictionMessage("");
+      setMessage("График обновлен успешно"); // Устанавливаем сообщение об успешном обновлении
+      setIsModalOpen(true); // Открываем модальное окно
     } catch (error) {
       console.error(error);
+      setPredictionMessage("");
       setMessage("Ошибка при обновлении графика");
-    } finally {
       setIsModalOpen(true);
     }
   };
 
   const handlePrediction = () => {
     if (primaryDatasets.length === 0 && secondaryDatasets.length === 0) {
-      setMessage("Нет данных для предсказания!");
+      setPredictionMessage("Нет данных для предсказания!");
       setIsModalOpen(true);
       return;
     }
 
     if (type.toLowerCase() === "doughnut") {
-      setMessage("Предсказание недоступно для круговых диаграмм!");
+      setPredictionMessage("Предсказание недоступно для круговых диаграмм!");
       setIsModalOpen(true);
       return;
     }
@@ -331,11 +359,10 @@ const UpdateChart: React.FC = () => {
 
     const allPredictions: ModelPrediction[] = [];
 
-    // Обработка данных
     primaryDatasets.forEach((ds) => {
       const values = ds.dataPoints.split(", ").map((value) => Number(value));
       if (values.length !== years.length) {
-        setMessage("Количество годов и значений не совпадает!");
+        setPredictionMessage("Количество годов и значений не совпадает!");
         setIsModalOpen(true);
         return;
       }
@@ -354,7 +381,7 @@ const UpdateChart: React.FC = () => {
     secondaryDatasets.forEach((ds) => {
       const values = ds.dataPoints.split(", ").map((value) => Number(value));
       if (values.length !== years.length) {
-        setMessage("Количество годов и значений не совпадает!");
+        setPredictionMessage("Количество годов и значений не совпадает!");
         setIsModalOpen(true);
         return;
       }
@@ -400,12 +427,12 @@ const UpdateChart: React.FC = () => {
         })
       );
 
-      setMessage(message);
       setPredictions(allPredictions);
       setNextYear(nextYear);
-      setIsModalOpen(true);
+      setPredictionMessage("Предсказание выполнено успешно!"); // Устанавливаем сообщение о предсказании
+      setIsModalOpen(true); // Открываем модальное окно
     } else {
-      setMessage("Не удалось сделать предсказание для данных!");
+      setPredictionMessage("Не удалось сделать предсказание для данных!");
       setIsModalOpen(true);
     }
   };
@@ -590,18 +617,23 @@ const UpdateChart: React.FC = () => {
   return (
     <>
       <div className="flex flex-col-reverse gap-2">
+        {/* Форма обновления графика */}
         <form
-          className="w-[600px] mx-auto bg-bone-white shadow-md border rounded-lg p-8 space-y-6"
+          className="w-full max-w-4xl bg-white p-8 rounded-lg mx-auto space-y-6"
           onSubmit={handleSubmit}
         >
-          <h2 className="text-3xl font-bold text-center">Обновить график</h2>
+          <h2 className="text-3xl font-bold text-center mb-6">
+            Обновить график
+          </h2>
+
+          {/* Выбор графика */}
           <div>
-            <label htmlFor="chart" className="block text-lg">
-              Выберите график
+            <label htmlFor="chart" className="block text-lg mb-2">
+              Выберите график:
             </label>
             <select
               id="chart"
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={selectedChart}
               onChange={(e) => handleChartChange(e.target.value)}
               required
@@ -614,51 +646,56 @@ const UpdateChart: React.FC = () => {
               ))}
             </select>
           </div>
+
+          {/* Название графика */}
           <div>
-            <label htmlFor="name" className="block text-lg">
+            <label htmlFor="name" className="block text-lg mb-2">
               Название графика:
             </label>
             <input
               type="text"
               id="name"
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
 
+          {/* Метки данных */}
           <div>
-            <label htmlFor="labels" className="block text-lg">
-              Массив данных (разделенные запятыми)
+            <label htmlFor="labels" className="block text-lg mb-2">
+              Метки данных (разделенные запятыми):
             </label>
             <input
               type="text"
               id="labels"
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={labels}
               onChange={(e) => setLabels(e.target.value)}
             />
           </div>
+
+          {/* Основные наборы данных */}
           <fieldset>
-            <legend className="text-lg">Наборы данных:</legend>
+            <legend className="text-lg mb-2">Основные наборы данных:</legend>
             {primaryDatasets.map((dataset, index) => (
               <div key={index} className="mt-4 p-4 border rounded-lg">
                 <div>
                   <label
                     htmlFor={`primary-dataset-type-${index}`}
-                    className="block text-lg"
+                    className="block text-lg mb-2"
                   >
                     Тип набора данных:
                   </label>
                   <select
                     id={`primary-dataset-type-${index}`}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                     value={dataset.type}
                     onChange={(e) =>
                       handleDatasetChange(index, "type", e.target.value, false)
                     }
                     required
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
                   >
                     <option value="line">Линейный</option>
                     <option value="bar">Столбчатый</option>
@@ -673,15 +710,15 @@ const UpdateChart: React.FC = () => {
                 </div>
                 <div>
                   <label
-                    htmlFor={`primaryLabel${index}`}
-                    className="block text-lg"
+                    htmlFor={`primary-dataset-label-${index}`}
+                    className="block text-lg mb-2"
                   >
-                    Метка набора данных
+                    Метка набора данных:
                   </label>
                   <input
                     type="text"
-                    id={`primaryLabel${index}`}
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+                    id={`primary-dataset-label-${index}`}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                     value={dataset.label}
                     onChange={(e) =>
                       handleDatasetChange(index, "label", e.target.value, false)
@@ -690,15 +727,15 @@ const UpdateChart: React.FC = () => {
                 </div>
                 <div>
                   <label
-                    htmlFor={`primaryDataPoints${index}`}
-                    className="block text-lg"
+                    htmlFor={`primary-dataset-points-${index}`}
+                    className="block text-lg mb-2"
                   >
                     Точки данных (разделенные запятыми):
                   </label>
                   <input
                     type="text"
-                    id={`primaryDataPoints${index}`}
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+                    id={`primary-dataset-points-${index}`}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                     value={dataset.dataPoints}
                     onChange={(e) =>
                       handleDatasetChange(
@@ -712,55 +749,61 @@ const UpdateChart: React.FC = () => {
                 </div>
                 <div>
                   <label
-                    htmlFor={`primaryBackgroundColor${index}`}
-                    className="block text-lg"
+                    htmlFor={`primary-dataset-color-${index}`}
+                    className="block text-lg mb-2"
                   >
-                    Цвет фона (в RGB: rgb(r, g, b) или HEX: #xxxxxx формате):
+                    Цвет фона:
                   </label>
                   <input
-                    type="text"
-                    id={`primaryBackgroundColor${index}`}
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
-                    value={dataset.backgroundColor}
+                    type="color"
+                    id={`primary-dataset-color-${index}`}
+                    value={
+                      dataset.backgroundColor.startsWith("rgb")
+                        ? rgbToHex(dataset.backgroundColor) // Преобразуем RGB в HEX для color picker
+                        : dataset.backgroundColor
+                    }
                     onChange={(e) =>
                       handleDatasetChange(
                         index,
                         "backgroundColor",
-                        e.target.value,
+                        e.target.value, // Возвращает HEX (#xxxxxx)
                         false
                       )
                     }
+                    className="w-full h-10 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                   />
                 </div>
               </div>
             ))}
             <button
               type="button"
-              className="mt-2 block w-full px-3 py-2 bg-green-500 text-lg text-white bg-primary rounded-md shadow-sm focus:outline-none"
+              className="mt-2 w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-md transition duration-300"
               onClick={() => addDataset(false)}
             >
               Добавить набор данных
             </button>
           </fieldset>
+
+          {/* Вторичные наборы данных */}
           <fieldset>
-            <legend className="text-lg">Вторичные наборы данных:</legend>
+            <legend className="text-lg mb-2">Вторичные наборы данных:</legend>
             {secondaryDatasets.map((dataset, index) => (
               <div key={index} className="mt-4 p-4 border rounded-lg">
                 <div>
                   <label
                     htmlFor={`secondary-dataset-type-${index}`}
-                    className="block text-lg"
+                    className="block text-lg mb-2"
                   >
                     Тип набора данных:
                   </label>
                   <select
                     id={`secondary-dataset-type-${index}`}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                     value={dataset.type}
                     onChange={(e) =>
                       handleDatasetChange(index, "type", e.target.value, true)
                     }
                     required
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
                   >
                     <option value="line">Линейный</option>
                     <option value="bar">Столбчатый</option>
@@ -775,15 +818,15 @@ const UpdateChart: React.FC = () => {
                 </div>
                 <div>
                   <label
-                    htmlFor={`secondaryLabel${index}`}
-                    className="block text-lg"
+                    htmlFor={`secondary-dataset-label-${index}`}
+                    className="block text-lg mb-2"
                   >
                     Метка набора данных:
                   </label>
                   <input
                     type="text"
-                    id={`secondaryLabel${index}`}
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+                    id={`secondary-dataset-label-${index}`}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                     value={dataset.label}
                     onChange={(e) =>
                       handleDatasetChange(index, "label", e.target.value, true)
@@ -792,15 +835,15 @@ const UpdateChart: React.FC = () => {
                 </div>
                 <div>
                   <label
-                    htmlFor={`secondaryDataPoints${index}`}
-                    className="block text-lg"
+                    htmlFor={`secondary-dataset-points-${index}`}
+                    className="block text-lg mb-2"
                   >
                     Точки данных (разделенные запятыми):
                   </label>
                   <input
                     type="text"
-                    id={`secondaryDataPoints${index}`}
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+                    id={`secondary-dataset-points-${index}`}
+                    className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                     value={dataset.dataPoints}
                     onChange={(e) =>
                       handleDatasetChange(
@@ -814,145 +857,151 @@ const UpdateChart: React.FC = () => {
                 </div>
                 <div>
                   <label
-                    htmlFor={`secondaryBackgroundColor${index}`}
-                    className="block text-lg"
+                    htmlFor={`secondary-dataset-color-${index}`}
+                    className="block text-lg mb-2"
                   >
-                    Цвет фона (в RGB: rgb(r, g, b) или HEX: #xxxxxx формате):
+                    Цвет фона:
                   </label>
                   <input
-                    type="text"
-                    id={`secondaryBackgroundColor${index}`}
-                    className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
-                    value={dataset.backgroundColor}
+                    type="color"
+                    id={`secondary-dataset-color-${index}`}
+                    value={
+                      dataset.backgroundColor.startsWith("rgb")
+                        ? rgbToHex(dataset.backgroundColor) // Преобразуем RGB в HEX для color picker
+                        : dataset.backgroundColor
+                    }
                     onChange={(e) =>
                       handleDatasetChange(
                         index,
                         "backgroundColor",
-                        e.target.value,
+                        e.target.value, // Возвращает HEX (#xxxxxx)
                         true
                       )
                     }
+                    className="w-full h-10 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
                   />
                 </div>
               </div>
             ))}
             <button
               type="button"
-              className="mt-2 block w-full px-3 py-2 text-lg bg-blue-500 text-white bg-primary rounded-md shadow-sm focus:outline-none"
+              className="mt-2 w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-md transition duration-300"
               onClick={() => addDataset(true)}
             >
               Добавить вторичный набор данных
             </button>
           </fieldset>
+
+          {/* Кнопка предсказания */}
           <button
             type="button"
-            className="mt-4 w-full px-3 py-2 text-lg bg-amber-500 text-white rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-green-300 font-bold rounded-md transition duration-300"
             onClick={handlePrediction}
           >
             Предсказать следующий год
           </button>
+
+          {/* Дополнительные настройки */}
           <div>
-            <label htmlFor="primary-min" className="block text-lg">
+            <label htmlFor="primary-min" className="block text-lg mb-2">
               Минимальное значение первичной шкалы:
             </label>
             <input
               type="number"
               id="primary-min"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={String(primaryMin)}
-              onChange={(e) => {
-                setPrimaryMin(Number(e.target.value));
-              }}
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              onChange={(e) => setPrimaryMin(Number(e.target.value))}
             />
           </div>
+
           <div>
-            <label htmlFor="primary-max" className="block text-lg">
+            <label htmlFor="primary-max" className="block text-lg mb-2">
               Максимальное значение первичной шкалы:
             </label>
             <input
               type="number"
               id="primary-max"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={String(primaryMax)}
-              onChange={(e) => {
-                setPrimaryMax(Number(e.target.value));
-              }}
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              onChange={(e) => setPrimaryMax(Number(e.target.value))}
             />
           </div>
+
           <div>
-            <label htmlFor="secondary-min" className="block text-lg">
+            <label htmlFor="secondary-min" className="block text-lg mb-2">
               Минимальное значение вторичной шкалы:
             </label>
             <input
               type="number"
               id="secondary-min"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={String(secondaryMin)}
-              onChange={(e) => {
-                setSecondaryMin(Number(e.target.value));
-              }}
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              onChange={(e) => setSecondaryMin(Number(e.target.value))}
             />
           </div>
+
           <div>
-            <label htmlFor="secondary-max" className="block text-lg">
+            <label htmlFor="secondary-max" className="block text-lg mb-2">
               Максимальное значение вторичной шкалы:
             </label>
             <input
               type="number"
               id="secondary-max"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={String(secondaryMax)}
-              onChange={(e) => {
-                setSecondaryMax(Number(e.target.value));
-              }}
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              onChange={(e) => setSecondaryMax(Number(e.target.value))}
             />
           </div>
+
           <div>
-            <label htmlFor="unit" className="block text-lg">
+            <label htmlFor="unit" className="block text-lg mb-2">
               Единица измерения для первичного набора данных:
             </label>
             <input
               type="text"
               id="unit"
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={unit}
               onChange={(e) => setUnit(e.target.value)}
-              required
             />
           </div>
+
           <div>
-            <label htmlFor="secondaryUnit" className="block text-lg">
+            <label htmlFor="secondaryUnit" className="block text-lg mb-2">
               Единица измерения для вторичного набора данных:
             </label>
             <input
               type="text"
               id="secondaryUnit"
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={secondaryUnit}
               onChange={(e) => setSecondaryUnit(e.target.value)}
             />
           </div>
-          <div className="flex items-center mt-2">
+
+          <div className="flex items-center">
             <input
               type="checkbox"
               id="responsive"
+              className="mr-2"
               checked={responsive}
               onChange={(e) => setResponsive(e.target.checked)}
-              className="mr-2"
             />
             <label htmlFor="responsive" className="block text-lg">
               Адаптивный
             </label>
           </div>
+
           <div>
-            <label htmlFor="legendPosition" className="block text-lg">
+            <label htmlFor="legendPosition" className="block text-lg mb-2">
               Позиция легенды:
             </label>
             <select
               id="legendPosition"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={legendPosition}
               onChange={(e) => setLegendPosition(e.target.value)}
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
             >
               <option value="top">Вверху</option>
               <option value="bottom">Внизу</option>
@@ -960,52 +1009,56 @@ const UpdateChart: React.FC = () => {
               <option value="right">Справа</option>
             </select>
           </div>
-          <div className="flex items-center mt-2">
+
+          <div className="flex items-center">
             <input
               type="checkbox"
               id="xStacked"
+              className="mr-2"
               checked={xStacked}
               onChange={(e) => setXStacked(e.target.checked)}
-              className="mr-2"
             />
             <label htmlFor="xStacked" className="block text-lg">
               Сложение по X
             </label>
           </div>
-          <div className="flex items-center mt-2">
+
+          <div className="flex items-center">
             <input
               type="checkbox"
               id="yStacked"
+              className="mr-2"
               checked={yStacked}
               onChange={(e) => setYStacked(e.target.checked)}
-              className="mr-2"
             />
             <label htmlFor="yStacked" className="block text-lg">
               Сложение по Y
             </label>
           </div>
-          <div className="flex items-center mt-2">
+
+          <div className="flex items-center">
             <input
               type="checkbox"
               id="indexAxis"
+              className="mr-2"
               checked={indexAxis}
               onChange={(e) => setIndexAxis(e.target.checked)}
-              className="mr-2"
             />
             <label htmlFor="indexAxis" className="block text-lg">
               Горизонтальные столбцы
             </label>
           </div>
+
           <div>
-            <label htmlFor="topic" className="block text-lg ">
+            <label htmlFor="topic" className="block text-lg mb-2">
               Выберите топик:
             </label>
             <select
               id="topic"
+              className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               required
-              className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
             >
               <option value="">Выберите топик</option>
               {topics.map((topic) => (
@@ -1019,7 +1072,7 @@ const UpdateChart: React.FC = () => {
           <div className="flex justify-center">
             <button
               type="submit"
-              className="mt-4 w-full px-4 py-2 text-lg bg-purple-500 text-white bg-primary rounded-md shadow-sm focus:outline-none"
+              className="max-w-[300px] bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-12 rounded-md transition duration-300"
             >
               Сохранить изменения
             </button>
@@ -1043,11 +1096,11 @@ const UpdateChart: React.FC = () => {
       </div>
       {isModalOpen && (
         <MessageModal
-          message={message}
+          message={predictionMessage || message} // Используем predictionMessage, если оно есть, иначе message
           isOpen={isModalOpen}
           onClose={handleCloseModal}
         >
-          {predictions.length > 0 && nextYear && (
+          {predictions.length > 0 && nextYear && predictionMessage && (
             <div className="mt-4">
               {drawCharts(
                 predictions,

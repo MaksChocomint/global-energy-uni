@@ -49,49 +49,39 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-    try {
-      const formData = await request.formData();
-      
-      const id = formData.get('id');
-      const name = formData.get('name');
-      const sectionId = formData.get('sectionId');
-      const image = formData.get('image');
-  
-      if (!id || !name || !sectionId) {
-        return NextResponse.json(
-          { message: "Необходимы ID, название и секция" },
-          { status: 400 }
-        );
-      }
-  
-      const payload: any = {
-        name,
-        sectionId: Number(sectionId)
-      };
-  
-      if (image instanceof File) {
-        const uploadFormData = new FormData();
-        uploadFormData.append('file', image);
-        uploadFormData.append('folder', 'energy/blocks');
-        
-        const uploadResponse = await axios.post('/api/uploadImage', uploadFormData);
-        payload.imageUrl = uploadResponse.data.imageURL;
-      }
-  
-      const updatedBlock = await prisma.block.update({
-        where: { id: Number(id) },
-        data: payload
-      });
-  
-      return NextResponse.json(updatedBlock, { status: 200 });
-    } catch (error) {
-      console.error("Ошибка при обновлении блока:", error);
+  try {
+    const body = await request.json();
+
+    // Валидация обязательных полей
+    if (!body.id || !body.name || !body.sectionId) {
       return NextResponse.json(
-        { message: "Ошибка сервера" },
-        { status: 500 }
+        { message: "ID, название блока и ID секции обязательны" },
+        { status: 400 }
       );
     }
+
+    // Формируем payload
+    const payload = {
+      name: body.name,
+      sectionId: Number(body.sectionId),
+      imageUrl: body.imageUrl || null,
+    };
+
+    // Обновляем блок в базе данных
+    const updatedBlock = await prisma.block.update({
+      where: { id: Number(body.id) },
+      data: payload,
+    });
+
+    return NextResponse.json(updatedBlock, { status: 200 });
+  } catch (error) {
+    console.error("Ошибка при обновлении блока:", error);
+    return NextResponse.json(
+      { message: "Ошибка сервера" },
+      { status: 500 }
+    );
   }
+}
 
 // DELETE: Удалить блок
 export async function DELETE(request: Request) {

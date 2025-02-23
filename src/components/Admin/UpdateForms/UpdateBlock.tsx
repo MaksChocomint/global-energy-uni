@@ -34,21 +34,47 @@ const UpdateBlockForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const formData = new FormData();
-    formData.append("id", blockId);
-    formData.append("name", name);
-    formData.append("sectionId", sectionId);
-    if (image) formData.append("image", image);
 
     try {
-      await axios.put("/api/blocks", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
+      let imageUrl = null;
+
+      // Если есть новое изображение, загружаем его
+      if (image) {
+        const uploadFormData = new FormData();
+        uploadFormData.append("file", image);
+        uploadFormData.append("folder", "energy/blocks");
+
+        const uploadResponse = await axios.post(
+          "/api/uploadImage",
+          uploadFormData,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+        );
+        imageUrl = uploadResponse.data.imageURL;
+      }
+
+      // Формируем payload для обновления блока
+      const payload = {
+        id: blockId,
+        name,
+        sectionId,
+        imageUrl: imageUrl || null, // Используем новое изображение или оставляем старое
+      };
+
+      // Отправляем данные на сервер
+      await axios.put("/api/blocks", payload, {
+        headers: { "Content-Type": "application/json" },
       });
+
       setMessage("Блок успешно обновлён");
-    } catch {
+    } catch (error) {
+      console.error(error);
       setMessage("Ошибка при обновлении блока");
     } finally {
       setIsModalOpen(true);
+      setImage(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 

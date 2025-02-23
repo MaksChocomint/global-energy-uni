@@ -46,10 +46,9 @@ export async function POST(request: Request) {
   }
 }
 
-// PUT: Обновить тему
 export async function PUT(request: Request) {
   try {
-    const { id, name } = await request.json();
+    const { id, name } = await request.json(); // Ожидаем поля id и name
 
     if (!id || !name) {
       return NextResponse.json(
@@ -59,8 +58,8 @@ export async function PUT(request: Request) {
     }
 
     const updatedTopic = await prisma.topic.update({
-      where: { id: Number(id) },
-      data: { name },
+      where: { id: Number(id) }, // Используем id для поиска темы
+      data: { name }, // Обновляем имя темы
     });
 
     return NextResponse.json(updatedTopic, { status: 200 });

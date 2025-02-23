@@ -37,25 +37,48 @@ const UpdateSectionForm: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const formData = new FormData();
-    formData.append("id", sectionId);
-    formData.append("name", name);
-    formData.append("subtitle", subtitle);
-    formData.append("linkName", linkName);
-    if (image) formData.append("image", image);
 
     try {
-      await axios.put("/api/sections", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      let imageUrl = null;
+
+      // Если есть новое изображение, загружаем его
+      if (image) {
+        const uploadFormData = new FormData();
+        uploadFormData.append("file", image);
+        uploadFormData.append("folder", "energy/sections");
+
+        const uploadResponse = await axios.post(
+          "/api/uploadImage",
+          uploadFormData,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+        );
+        imageUrl = uploadResponse.data.imageURL;
+      }
+
+      // Формируем payload для обновления секции
+      const payload = {
+        id: sectionId,
+        name,
+        subtitle,
+        linkName,
+        imageUrl: imageUrl || null, // Используем новое изображение или оставляем старое
+      };
+
+      // Отправляем данные на сервер как JSON
+      await axios.put("/api/sections", payload, {
+        headers: { "Content-Type": "application/json" },
       });
+
       setMessage("Секция успешно обновлена");
     } catch (error) {
       console.error(error);
       setMessage("Ошибка при обновлении секции");
     } finally {
       setIsModalOpen(true);
+      setImage(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -73,7 +96,7 @@ const UpdateSectionForm: React.FC = () => {
             className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="" disabled>
-              Выберите секцию
+              Выберите раздел
             </option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>

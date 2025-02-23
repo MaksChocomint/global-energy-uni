@@ -21,7 +21,7 @@ const UpdateTextForm: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await axios.put("/api/texts", { textId, content });
+      await axios.put("/api/texts", { id: textId, content });
       setMessage("Текст успешно обновлён");
     } catch {
       setMessage("Ошибка при обновлении текста");

@@ -68,41 +68,29 @@ export async function GET(request: Request) {
   
   // Аналогично обновите PUT-обработчик
  // app/api/sections/route.ts (PUT handler)
-export async function PUT(request: Request) {
+ export async function PUT(request: Request) {
   try {
-    const formData = await request.formData();
-    
-    const id = formData.get('id');
-    const name = formData.get('name');
-    const subtitle = formData.get('subtitle');
-    const linkName = formData.get('linkName');
-    const image = formData.get('image');
+    const body = await request.json();
 
-    if (!id || !name) {
+    // Валидация обязательных полей
+    if (!body.id || !body.name) {
       return NextResponse.json(
         { message: "ID и название раздела обязательны" },
         { status: 400 }
       );
     }
 
-    const payload: any = {
-      name,
-      subtitle: subtitle || null,
-      linkName: linkName || null
+    // Создаем payload с учетом всех полей модели
+    const payload = {
+      name: body.name,
+      subtitle: body.subtitle || null,
+      linkName: body.linkName || null,
+      imageUrl: body.imageUrl || null
     };
 
-    // Обработка загрузки изображения
-    if (image instanceof File) {
-      const uploadFormData = new FormData();
-      uploadFormData.append('file', image);
-      uploadFormData.append('folder', 'energy/sections');
-      
-      const uploadResponse = await axios.post('/api/uploadImage', uploadFormData);
-      payload.imageUrl = uploadResponse.data.imageURL;
-    }
-
+    // Обновляем раздел в базе данных
     const updatedSection = await prisma.section.update({
-      where: { id: Number(id) },
+      where: { id: Number(body.id) },
       data: payload
     });
 

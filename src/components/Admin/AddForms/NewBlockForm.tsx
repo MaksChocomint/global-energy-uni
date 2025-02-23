@@ -91,7 +91,7 @@ const NewBlockForm = () => {
         </div>
         <div className="w-full">
           <label htmlFor="sectionId" className="block text-lg mb-2">
-            Секция:
+            Раздел:
           </label>
           <select
             id="sectionId"
@@ -101,7 +101,7 @@ const NewBlockForm = () => {
             className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="" disabled>
-              Выберите секцию
+              Выберите раздел
             </option>
             {sections.map((section) => (
               <option key={section.id} value={section.id}>

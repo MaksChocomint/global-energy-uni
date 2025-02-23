@@ -13,9 +13,11 @@ const DeleteComponentForm: React.FC = () => {
 
   const fetchComponents = async (type: string) => {
     try {
-      const response = await axios.get(
-        `/api/get${type.charAt(0).toUpperCase() + type.slice(1)}s`
-      );
+      const endpoint =
+        type === "section"
+          ? "/api/sections"
+          : `/api/get${type.charAt(0).toUpperCase() + type.slice(1)}s`;
+      const response = await axios.get(endpoint);
       setComponents(response.data);
     } catch (error) {
       console.error(`Ошибка при загрузке ${type}s`, error);
@@ -34,11 +36,11 @@ const DeleteComponentForm: React.FC = () => {
     e.preventDefault();
 
     try {
-      await axios.post(
-        `/api/delete${
-          componentType.charAt(0).toUpperCase() + componentType.slice(1)
-        }`,
-        { id: componentId }
+      await axios.delete(
+        `/api/${
+          componentType.charAt(0).toLowerCase() + componentType.slice(1)
+        }s`, // URL без ID
+        { data: { id: componentId } } // Передаем ID в теле запроса
       );
 
       setMessage(
@@ -47,7 +49,7 @@ const DeleteComponentForm: React.FC = () => {
         } успешно удален`
       );
 
-      // Remove the deleted component from the state
+      // Удаляем удаленный компонент из состояния
       setComponents((prevComponents) =>
         prevComponents.filter((comp) => comp.id !== componentId)
       );
@@ -64,11 +66,15 @@ const DeleteComponentForm: React.FC = () => {
     <>
       <form
         onSubmit={handleDelete}
-        className="w-[600px] mx-auto bg-bone-white shadow-md border rounded-lg p-8 space-y-6"
+        className="w-full max-w-4xl bg-white p-8 rounded-lg mx-auto space-y-6"
       >
-        <h2 className="text-3xl font-bold text-center">Удалить компонент</h2>
+        <h2 className="text-3xl font-bold text-center mb-6">
+          Удалить компонент
+        </h2>
+
+        {/* Выбор типа компонента */}
         <div>
-          <label htmlFor="componentType" className="block text-lg">
+          <label htmlFor="componentType" className="block text-lg mb-2">
             Тип компонента:
           </label>
           <select
@@ -76,16 +82,19 @@ const DeleteComponentForm: React.FC = () => {
             value={componentType}
             onChange={(e) => setComponentType(e.target.value)}
             required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="text">Текст</option>
             <option value="chart">График</option>
             <option value="topic">Топик</option>
             <option value="block">Блок</option>
+            <option value="section">Раздел</option> {/* Добавлен раздел */}
           </select>
         </div>
+
+        {/* Выбор компонента */}
         <div>
-          <label htmlFor="componentId" className="block text-lg">
+          <label htmlFor="componentId" className="block text-lg mb-2">
             Выберите компонент:
           </label>
           <select
@@ -93,7 +102,7 @@ const DeleteComponentForm: React.FC = () => {
             value={componentId}
             onChange={(e) => setComponentId(e.target.value)}
             required
-            className="mt-1 block w-full px-3 py-2 text-lg border rounded-md shadow-sm focus:outline-none"
+            className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500"
           >
             <option value="" disabled>
               Выберите компонент для удаления
@@ -105,13 +114,17 @@ const DeleteComponentForm: React.FC = () => {
             ))}
           </select>
         </div>
+
+        {/* Кнопка удаления */}
         <button
           type="submit"
-          className="w-full py-3 px-4 text-bone-white font-medium text-lg rounded-md shadow-sm"
+          className="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-md transition duration-300"
         >
           Удалить компонент
         </button>
       </form>
+
+      {/* Модальное окно */}
       {isModalOpen && (
         <MessageModal
           message={message}

@@ -21,7 +21,7 @@ const UpdateTopicForm: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await axios.put("/api/topics", { topicId, name });
+      await axios.put("/api/topics", { id: topicId, name });
       setMessage("Топик успешно обновлён");
     } catch {
       setMessage("Ошибка при обновлении топика");
