@@ -10,10 +10,7 @@ export async function GET() {
     return NextResponse.json(topics, { status: 200 });
   } catch (error) {
     console.error("Ошибка при получении тем:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }
 
@@ -39,10 +36,7 @@ export async function POST(request: Request) {
     return NextResponse.json(topic, { status: 201 });
   } catch (error) {
     console.error("Ошибка при создании темы:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }
 
@@ -65,14 +59,11 @@ export async function PUT(request: Request) {
     return NextResponse.json(updatedTopic, { status: 200 });
   } catch (error) {
     console.error("Ошибка при обновлении темы:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }
 
-// DELETE: Удалить тему
+// DELETE: Удалить тему и все связанные тексты и графики
 export async function DELETE(request: Request) {
   try {
     const { id } = await request.json();
@@ -84,19 +75,21 @@ export async function DELETE(request: Request) {
       );
     }
 
+    // Удалить все тексты и графики, связанные с этой темой
+    await prisma.text.deleteMany({ where: { topicId: Number(id) } });
+    await prisma.chart.deleteMany({ where: { topicId: Number(id) } });
+
+    // Удалить саму тему
     await prisma.topic.delete({
       where: { id: Number(id) },
     });
 
     return NextResponse.json(
-      { message: "Тема успешно удалена" },
+      { message: "Тема и все связанные данные успешно удалены" },
       { status: 200 }
     );
   } catch (error) {
     console.error("Ошибка при удалении темы:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }

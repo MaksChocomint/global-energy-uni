@@ -11,10 +11,7 @@ export async function GET() {
     return NextResponse.json(blocks, { status: 200 });
   } catch (error) {
     console.error("Ошибка при получении блоков:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }
 
@@ -41,10 +38,7 @@ export async function POST(request: Request) {
     return NextResponse.json(block, { status: 201 });
   } catch (error) {
     console.error("Ошибка при создании блока:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }
 
@@ -76,14 +70,11 @@ export async function PUT(request: Request) {
     return NextResponse.json(updatedBlock, { status: 200 });
   } catch (error) {
     console.error("Ошибка при обновлении блока:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }
 
-// DELETE: Удалить блок
+// DELETE: Удалить блок и все его темы, тексты и графики
 export async function DELETE(request: Request) {
   try {
     const { id } = await request.json();
@@ -95,19 +86,34 @@ export async function DELETE(request: Request) {
       );
     }
 
+    // Найти все темы внутри этого блока
+    const topics = await prisma.topic.findMany({
+      where: { blockId: Number(id) },
+      select: { id: true },
+    });
+
+    const topicIds = topics.map((topic) => topic.id);
+
+    if (topicIds.length > 0) {
+      // Удалить все тексты и графики, связанные с темами
+      await prisma.text.deleteMany({ where: { topicId: { in: topicIds } } });
+      await prisma.chart.deleteMany({ where: { topicId: { in: topicIds } } });
+
+      // Удалить все темы
+      await prisma.topic.deleteMany({ where: { id: { in: topicIds } } });
+    }
+
+    // Удалить сам блок
     await prisma.block.delete({
       where: { id: Number(id) },
     });
 
     return NextResponse.json(
-      { message: "Блок успешно удален" },
+      { message: "Блок и все его данные успешно удалены" },
       { status: 200 }
     );
   } catch (error) {
     console.error("Ошибка при удалении блока:", error);
-    return NextResponse.json(
-      { message: "Ошибка сервера" },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: "Ошибка сервера" }, { status: 500 });
   }
 }

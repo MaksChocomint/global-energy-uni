@@ -10,8 +10,10 @@ const DeleteComponentForm: React.FC = () => {
   >([]);
   const [message, setMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const fetchComponents = async (type: string) => {
+    setIsLoading(true);
     try {
       const endpoint =
         type === "section"
@@ -21,6 +23,8 @@ const DeleteComponentForm: React.FC = () => {
       setComponents(response.data);
     } catch (error) {
       console.error(`Ошибка при загрузке ${type}s`, error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -34,7 +38,7 @@ const DeleteComponentForm: React.FC = () => {
 
   const handleDelete = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    setIsLoading(true);
     try {
       await axios.delete(
         `/api/${
@@ -53,12 +57,15 @@ const DeleteComponentForm: React.FC = () => {
       setComponents((prevComponents) =>
         prevComponents.filter((comp) => comp.id !== componentId)
       );
+      // После удаления снова загружаем данные
+      await fetchComponents(componentType);
     } catch (error) {
       console.error(error);
       setMessage(`Ошибка при удалении ${componentType}`);
     } finally {
       setIsModalOpen(true);
       setComponentId("");
+      setIsLoading(false);
     }
   };
 
@@ -88,7 +95,7 @@ const DeleteComponentForm: React.FC = () => {
             <option value="chart">График</option>
             <option value="topic">Топик</option>
             <option value="block">Блок</option>
-            <option value="section">Раздел</option> {/* Добавлен раздел */}
+            <option value="section">Раздел</option>
           </select>
         </div>
 
@@ -118,9 +125,10 @@ const DeleteComponentForm: React.FC = () => {
         {/* Кнопка удаления */}
         <button
           type="submit"
+          disabled={isLoading}
           className="w-full px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-md transition duration-300"
         >
-          Удалить компонент
+          {isLoading ? "Загрузка..." : "Удалить компонент"}
         </button>
       </form>
 
@@ -131,6 +139,17 @@ const DeleteComponentForm: React.FC = () => {
           onClose={handleCloseModal}
           isOpen={isModalOpen}
         />
+      )}
+
+      {/* Индикатор загрузки */}
+      {isLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
+          <div className="flex justify-center items-center h-screen">
+            <div className="flex justify-center items-center h-32 w-32 rounded-2xl bg-white/50">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
