@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
+    "@rainij/polynomial-regression-js": "^1.4.0",
     "@types/formidable": "^3.4.5",
     "@types/multer": "^1.4.12",
     "@types/next-auth": "^3.15.0",
@@ -24,6 +25,9 @@
     "jsonwebtoken": "^9.0.2",
     "jspdf": "^2.5.2",
     "jspdf-customfonts": "^0.0.4-rc.4",
+    "mathjs": "^14.3.1",
+    "ml-matrix": "^6.12.1",
+    "ml-regression": "^6.2.0",
     "multer": "^1.4.5-lts.1",
     "next": "^15.1.4",
     "next-auth": "^4.24.11",
