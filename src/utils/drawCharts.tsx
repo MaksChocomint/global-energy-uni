@@ -30,25 +30,22 @@ export const drawCharts = (
   nextYear: number,
   type: string
 ): JSX.Element => {
-  // Генерация графиков для всех предсказаний
   const chartElements = allPredictions.map((model, index) => {
-    // Проверка на одинаковые значения
     const areValuesIdentical = model.values.every(
       (val) => val === model.values[0]
     );
 
-    // Если все значения одинаковы, мы можем выбрать модель, которая работает с такими данными
     if (areValuesIdentical) {
-      model.bestModel = "Constant"; // Можно выбрать, например, модель Constant
-      model.predictedValue = model.values[0]; // Все значения одинаковые, предсказание - это любое из значений
+      model.bestModel = "Constant";
+      model.predictedValue = model.values[0];
     }
 
     const chartData: ChartData<"line"> = {
-      labels: [...years, nextYear], // Года с добавлением следующего года
+      labels: [...years, nextYear],
       datasets: [
         {
           label: `Фактические данные для "${model.dataset}"`,
-          data: [...model.values, null], // Данные без предсказания для текущего года
+          data: [...model.values, null],
           borderColor: "rgba(75,192,192,1)",
           backgroundColor: "rgba(75,192,192,0.4)",
           fill: false,
@@ -57,7 +54,7 @@ export const drawCharts = (
         },
         {
           label: `Предсказание модели: ${model.bestModel} для "${model.dataset}"`,
-          data: [...model.values, model.predictedValue], // Добавляем предсказанное значение
+          data: [...model.values, model.predictedValue],
           borderColor: "rgba(255,99,132,1)",
           backgroundColor: "rgba(255,99,132,0.4)",
           fill: false,
@@ -99,7 +96,6 @@ export const drawCharts = (
 
     return (
       <div key={model.dataset + index} style={{ marginBottom: "20px" }}>
-        {/* Добавляем текстовое описание перед каждым графиком */}
         <p className="text-lg font-semibold mb-4">
           Предсказаны данные для {model.dataset} на {nextYear}:{" "}
           {model.predictedValue} ({model.bestModel})
@@ -109,6 +105,5 @@ export const drawCharts = (
     );
   });
 
-  // Возвращаем все графики
   return <div>{chartElements}</div>;
 };

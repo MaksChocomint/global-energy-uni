@@ -1,4 +1,3 @@
-// components/Home/HomeSection.js
 import React from "react";
 import Info from "./Info";
 

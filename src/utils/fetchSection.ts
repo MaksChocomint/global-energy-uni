@@ -7,12 +7,12 @@ export const fetchSection = async (
   setSection: (section: Section) => void
 ) => {
   try {
-    setIsLoading(true); // Начинаем загрузку
+    setIsLoading(true);
     const response = await axios.get(`/api/sections/${sectionName}`);
-    setSection(response.data); // Сохраняем данные секции в Zustand
+    setSection(response.data);
   } catch (error) {
     console.error("Ошибка при загрузке секции:", error);
   } finally {
-    setIsLoading(false); // Завершаем загрузку
+    setIsLoading(false);
   }
 };

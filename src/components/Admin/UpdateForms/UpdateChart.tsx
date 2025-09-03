@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import MessageModal from "@/components/UI/MessageModal";
-import { predictNextYear } from "@/utils/predictNextYear"; // Импортируем функцию
+import { predictNextYear } from "@/utils/predictNextYear";
 import ChartComponent from "../../Content/ChartComponent";
 import { Chart } from "@/types/blockTypes";
 
@@ -43,13 +43,11 @@ const UpdateChart: React.FC = () => {
   const [predictions, setPredictions] = useState<ModelPrediction[]>([]);
   const [nextYear, setNextYear] = useState<number | null>(null);
   const [previewChart, setPreviewChart] = useState<Chart | null>(null);
-  const [predictionMessage, setPredictionMessage] = useState(""); // Новое состояние для сообщения о предсказании
+  const [predictionMessage, setPredictionMessage] = useState("");
 
   const hexToRgb = (hex: string): string => {
-    // Убираем символ #, если он есть
     hex = hex.replace(/^#/, "");
 
-    // Преобразуем HEX в RGB
     const bigint = parseInt(hex, 16);
     const r = (bigint >> 16) & 255;
     const g = (bigint >> 8) & 255;
@@ -59,14 +57,12 @@ const UpdateChart: React.FC = () => {
   };
 
   const rgbToHex = (rgb: string): string => {
-    // Извлекаем значения r, g, b из строки rgb(r, g, b)
     const [r, g, b] = rgb
       .replace("rgb(", "")
       .replace(")", "")
       .split(",")
       .map((num) => parseInt(num.trim(), 10));
 
-    // Преобразуем в HEX
     return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
   };
 
@@ -332,8 +328,8 @@ const UpdateChart: React.FC = () => {
         topicId: topic,
       });
       setPredictionMessage("");
-      setMessage("График обновлен успешно"); // Устанавливаем сообщение об успешном обновлении
-      setIsModalOpen(true); // Открываем модальное окно
+      setMessage("График обновлен успешно");
+      setIsModalOpen(true);
     } catch (error) {
       console.error(error);
       setPredictionMessage("");
@@ -429,8 +425,8 @@ const UpdateChart: React.FC = () => {
 
       setPredictions(allPredictions);
       setNextYear(nextYear);
-      setPredictionMessage("Предсказание выполнено успешно!"); // Устанавливаем сообщение о предсказании
-      setIsModalOpen(true); // Открываем модальное окно
+      setPredictionMessage("Предсказание выполнено успешно!");
+      setIsModalOpen(true);
     } else {
       setPredictionMessage("Не удалось сделать предсказание для данных!");
       setIsModalOpen(true);
@@ -438,7 +434,6 @@ const UpdateChart: React.FC = () => {
   };
 
   useEffect(() => {
-    // Обновляем предварительный просмотр при изменении данных
     const chart = generateChartData();
     setPreviewChart(chart);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -603,7 +598,7 @@ const UpdateChart: React.FC = () => {
           };
 
     return {
-      id: Math.random(), // Временный ID для предварительного просмотра
+      id: Math.random(),
       name: name || "Предварительный просмотр",
       type: chartData.datasets[0]?.type.toUpperCase() || "BAR",
       data: chartData,
@@ -759,14 +754,14 @@ const UpdateChart: React.FC = () => {
                     id={`primary-dataset-color-${index}`}
                     value={
                       dataset.backgroundColor.startsWith("rgb")
-                        ? rgbToHex(dataset.backgroundColor) // Преобразуем RGB в HEX для color picker
+                        ? rgbToHex(dataset.backgroundColor)
                         : dataset.backgroundColor
                     }
                     onChange={(e) =>
                       handleDatasetChange(
                         index,
                         "backgroundColor",
-                        e.target.value, // Возвращает HEX (#xxxxxx)
+                        e.target.value,
                         false
                       )
                     }
@@ -867,14 +862,14 @@ const UpdateChart: React.FC = () => {
                     id={`secondary-dataset-color-${index}`}
                     value={
                       dataset.backgroundColor.startsWith("rgb")
-                        ? rgbToHex(dataset.backgroundColor) // Преобразуем RGB в HEX для color picker
+                        ? rgbToHex(dataset.backgroundColor)
                         : dataset.backgroundColor
                     }
                     onChange={(e) =>
                       handleDatasetChange(
                         index,
                         "backgroundColor",
-                        e.target.value, // Возвращает HEX (#xxxxxx)
+                        e.target.value,
                         true
                       )
                     }
@@ -1096,7 +1091,7 @@ const UpdateChart: React.FC = () => {
       </div>
       {isModalOpen && (
         <MessageModal
-          message={predictionMessage || message} // Используем predictionMessage, если оно есть, иначе message
+          message={predictionMessage || message}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
         >

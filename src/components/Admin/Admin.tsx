@@ -45,7 +45,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
     | null
   >(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [isPanelOpen, setIsPanelOpen] = useState<boolean>(true); // Состояние для управления видимостью панели
+  const [isPanelOpen, setIsPanelOpen] = useState<boolean>(true);
 
   useEffect(() => {
     const checkAdmins = async () => {
@@ -163,9 +163,7 @@ const Admin: React.FC<AdminProps> = ({ providers }) => {
           <FiLogOut className="text-xl" />
           Выйти
         </button>
-        {/* Кнопка для открытия/закрытия панели */}
 
-        {/* Панель админа */}
         <div
           className={`fixed w-44 left-0 top-1/2 -translate-y-1/2 p-3 border-2 rounded-r-xl border-l-0 bg-white shadow-md transition-transform duration-300 ${
             isPanelOpen ? "translate-x-0" : "-translate-x-full"

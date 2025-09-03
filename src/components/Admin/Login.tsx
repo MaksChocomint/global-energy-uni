@@ -27,7 +27,7 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, providers }) => {
 
     const result = await signIn("credentials", {
       redirect: false,
-      identifier, // This can be either email or name
+      identifier,
       password,
     });
 

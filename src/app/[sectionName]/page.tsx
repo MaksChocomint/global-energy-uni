@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, use } from "react"; // Добавляем use
+import { useEffect, useState, use } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Container from "@/components/Container";
@@ -13,17 +13,13 @@ import { fetchSection } from "@/utils/fetchSection";
 export default function SectionPage({
   params,
 }: {
-  params: Promise<{ sectionName: string }>; // params теперь Promise
+  params: Promise<{ sectionName: string }>;
 }) {
   const { section, setSection } = useSectionStore();
-  const [isLoading, setIsLoading] = useState(true); // Состояние для загрузки
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Разворачиваем params с помощью use()
   const { sectionName } = use(params);
 
-  // Функция для получения данных секции с использованием axios
-
-  // При монтировании компонента извлекаем sectionName и загружаем данные
   useEffect(() => {
     if (sectionName) {
       fetchSection(sectionName, setIsLoading, setSection);
@@ -49,7 +45,7 @@ export default function SectionPage({
           <Controls />
           <AdminButton />
         </div>
-        {/* Отображаем индикатор загрузки, если данные загружаются */}
+
         {isLoading ? (
           <div className="flex justify-center items-center h-screen">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>

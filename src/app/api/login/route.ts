@@ -1,5 +1,3 @@
-// app/api/login/route.ts
-
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -32,7 +30,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Логин успешен
     return NextResponse.json({ message: "вход выполнен успешно" });
   } catch (error) {
     console.error(error);
