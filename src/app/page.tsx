@@ -1,7 +1,7 @@
 "use client";
 
 import Container from "@/components/Container";
-import { Section } from "@prisma/client"; // Импортируем тип Section из Prisma
+import { Section } from "@prisma/client"; 
 import axios from "axios";
 
 import React, { useEffect, useState } from "react";
