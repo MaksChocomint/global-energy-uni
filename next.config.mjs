@@ -4,11 +4,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**", // Разрешить любой хост
+        hostname: "**",
       },
       {
         protocol: "http",
-        hostname: "**", // Разрешить любой хост
+        hostname: "**",
       },
     ],
   },

@@ -11,11 +11,11 @@ import { use, useEffect, useState } from "react";
 const ContentMain = ({
   params,
 }: {
-  params: Promise<{ sectionName: string }>; // params теперь Promise
+  params: Promise<{ sectionName: string }>;
 }) => {
   const { sectionName } = use(params);
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true); // Состояние для загрузки
+  const [isLoading, setIsLoading] = useState(true);
   const { section, setSection } = useSectionStore();
   let blockCounter = 0;
 

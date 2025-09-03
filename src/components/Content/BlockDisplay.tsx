@@ -17,9 +17,9 @@ const BlockDisplay = ({
   sectionName,
 }: {
   blockId: string;
-  sectionName: string; // params теперь Promise
+  sectionName: string;
 }) => {
-  const [isLoading, setIsLoading] = useState(true); // Состояние для загрузки
+  const [isLoading, setIsLoading] = useState(true);
   const { section, setSection } = useSectionStore();
   const [currentBlock, setCurrentBlock] = useState<Block | null>(null);
   const [allTopics, setAllTopics] = useState<Topic[]>([]);
@@ -49,7 +49,6 @@ const BlockDisplay = ({
     }
   }, [section, blockId]);
 
-  // Отключение скроллинга при генерации PDF
   useEffect(() => {
     if (isPDFGenerating) {
       document.body.style.overflow = "hidden";
@@ -114,7 +113,6 @@ const BlockDisplay = ({
     let yOffset = 20; // Начальное смещение по вертикали
     let figureCounter = 1;
 
-    // Функция для добавления текста с выравниванием по ширине
     const addTextWithJustification = (
       text: string,
       x: number,
@@ -133,11 +131,10 @@ const BlockDisplay = ({
       return y;
     };
 
-    // Функция для добавления графика в PDF
     const addChartToPDF = async (chartId: string, y: number) => {
       const chartElement = document.getElementById(chartId);
       if (chartElement) {
-        await new Promise((resolve) => setTimeout(resolve, 500)); // Ожидание рендеринга графика
+        await new Promise((resolve) => setTimeout(resolve, 500));
         const canvas = await html2canvas(chartElement);
         const imgData = canvas.toDataURL("image/png");
         const imgWidth = 160; // Ширина изображения
@@ -145,8 +142,8 @@ const BlockDisplay = ({
 
         // Проверка, поместится ли график на текущую страницу
         if (y + imgHeight > pdf.internal.pageSize.getHeight() - 20) {
-          pdf.addPage(); // Добавляем новую страницу
-          y = 20; // Сбрасываем смещение
+          pdf.addPage();
+          y = 20;
         }
 
         const x = (pdf.internal.pageSize.getWidth() - imgWidth) / 2; // Центрирование графика
@@ -214,7 +211,7 @@ const BlockDisplay = ({
         }
       }
 
-      // Добавление новой страницы после каждого топика (кроме последнего)
+      // Добавление новой страницы после каждого топика кроме последнего
       if (index < topics.length - 1 && yOffset > 20) {
         pdf.addPage();
         yOffset = 20;

@@ -1,5 +1,3 @@
-// components/ClientWrapper.tsx
-
 "use client";
 
 import { SessionProvider } from "next-auth/react";

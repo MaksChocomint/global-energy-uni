@@ -1,5 +1,3 @@
-// types/chartTypes.ts
-
 export enum ChartType {
   LINE = "LINE",
   BAR = "BAR",

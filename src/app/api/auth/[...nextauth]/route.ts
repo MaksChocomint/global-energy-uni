@@ -40,13 +40,13 @@ const handler = NextAuth({
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id.toString(); // Приведение к строке
+        token.id = user.id.toString();
       }
       return token;
     },
     async session({ session, token }) {
       if (token) {
-        session.id = Number(token.id); // Приведение к числу
+        session.id = Number(token.id);
       }
       return session;
     },

@@ -2,10 +2,10 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { Section } from "@prisma/client"; // Импортируем тип Section из Prisma
+import { Section } from "@prisma/client";
 
 interface SectionCardProps {
-  section: Section; // Используем тип Section из Prisma
+  section: Section;
 }
 
 export const SectionCard: React.FC<SectionCardProps> = ({ section }) => {

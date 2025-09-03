@@ -4,15 +4,15 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("POSTGRES_PRISMA_URL") // uses connection pooling
-  directUrl = env("POSTGRES_URL_NON_POOLING") // uses a direct connection
+  url       = env("POSTGRES_PRISMA_URL") 
+  directUrl = env("POSTGRES_URL_NON_POOLING") 
 }
 
 model Admin {
   id       Int    @id @default(autoincrement())
   name     String
   email    String @unique
-  password String // Предполагается, что пароль будет зашифрован перед сохранением
+  password String 
 }
 
 model Section {
@@ -43,7 +43,7 @@ model Topic {
   blockId   Int
   block     Block    @relation(fields: [blockId], references: [id])
   texts     Text[]
-  charts    Chart[] // Обратное отношение к модели Chart
+  charts    Chart[] 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

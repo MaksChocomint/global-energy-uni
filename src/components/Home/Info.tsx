@@ -2,13 +2,12 @@
 import { useRouter } from "next/navigation";
 import React from "react";
 import { Fade } from "react-awesome-reveal";
-import { useSectionStore } from "@/store/store"; // Импортируем Zustand хранилище
+import { useSectionStore } from "@/store/store";
 
 const Info = () => {
   const router = useRouter();
-  const { section } = useSectionStore(); // Получаем данные секции из Zustand
+  const { section } = useSectionStore();
 
-  // Если данные секции еще не загружены, отображаем индикатор загрузки
   if (!section) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -21,12 +20,8 @@ const Info = () => {
     <Fade triggerOnce>
       <div className="text-center text-black">
         <div className="w-full min-h-screen flex flex-col justify-center items-center">
-          <h1 className="text-4xl mb-4">
-            {section.name} {/* Используем название секции */}
-          </h1>
-          <h2 className="text-2xl mb-8">
-            {section.subtitle} {/* Используем подзаголовок секции */}
-          </h2>
+          <h1 className="text-4xl mb-4">{section.name}</h1>
+          <h2 className="text-2xl mb-8">{section.subtitle}</h2>
           <button
             className="btn btn1"
             onClick={() => {
