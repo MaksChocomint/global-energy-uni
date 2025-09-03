@@ -9,8 +9,9 @@ const NewBlockForm = () => {
   const [sections, setSections] = useState<{ id: string; name: string }[]>([]);
   const [message, setMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null); // Ref для файлового инпута
 
+  // Загрузка списка секций при монтировании компонента
   useEffect(() => {
     const fetchSections = async () => {
       try {
@@ -63,7 +64,7 @@ const NewBlockForm = () => {
       setName("");
       setImage(null);
       setSectionId("");
-
+      // Очистка поля файла
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -119,16 +120,18 @@ const NewBlockForm = () => {
               id="image"
               ref={fileInputRef}
               onChange={(e) => setImage(e.target.files?.[0] || null)}
-              className="hidden"
+              className="hidden" // Скрываем стандартный инпут
             />
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => fileInputRef.current?.click()} // Открываем диалог выбора файла
               className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-md transition duration-300"
             >
               Выберите файл
             </button>
-            {image && <span className="text-gray-700">{image.name}</span>}
+            {image && (
+              <span className="text-gray-700">{image.name}</span> // Показываем имя выбранного файла
+            )}
           </div>
         </div>
         <div className="w-full flex justify-center">

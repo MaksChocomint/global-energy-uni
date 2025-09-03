@@ -3,8 +3,10 @@ import { useParams } from "next/navigation";
 import BlockDisplay from "@/components/Content/BlockDisplay";
 
 const ContentPage = () => {
+  // Используем useParams для получения параметров маршрута
   const params = useParams();
 
+  // Убедимся, что blockId является строкой
   const blockId = typeof params.id === "string" ? params.id : "";
   const sectionName =
     typeof params.sectionName === "string" ? params.sectionName : "";

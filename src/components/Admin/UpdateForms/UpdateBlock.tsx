@@ -38,6 +38,7 @@ const UpdateBlockForm: React.FC = () => {
     try {
       let imageUrl = null;
 
+      // Если есть новое изображение, загружаем его
       if (image) {
         const uploadFormData = new FormData();
         uploadFormData.append("file", image);
@@ -53,13 +54,15 @@ const UpdateBlockForm: React.FC = () => {
         imageUrl = uploadResponse.data.imageURL;
       }
 
+      // Формируем payload для обновления блока
       const payload = {
         id: blockId,
         name,
         sectionId,
-        imageUrl: imageUrl || null,
+        imageUrl: imageUrl || null, // Используем новое изображение или оставляем старое
       };
 
+      // Отправляем данные на сервер
       await axios.put("/api/blocks", payload, {
         headers: { "Content-Type": "application/json" },
       });

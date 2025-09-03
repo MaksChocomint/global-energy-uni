@@ -41,6 +41,7 @@ const UpdateSectionForm: React.FC = () => {
     try {
       let imageUrl = null;
 
+      // Если есть новое изображение, загружаем его
       if (image) {
         const uploadFormData = new FormData();
         uploadFormData.append("file", image);
@@ -56,14 +57,16 @@ const UpdateSectionForm: React.FC = () => {
         imageUrl = uploadResponse.data.imageURL;
       }
 
+      // Формируем payload для обновления секции
       const payload = {
         id: sectionId,
         name,
         subtitle,
         linkName,
-        imageUrl: imageUrl || null,
+        imageUrl: imageUrl || null, // Используем новое изображение или оставляем старое
       };
 
+      // Отправляем данные на сервер как JSON
       await axios.put("/api/sections", payload, {
         headers: { "Content-Type": "application/json" },
       });

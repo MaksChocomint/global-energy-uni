@@ -7,19 +7,14 @@ export const predictNextYear = (
     return { predictedValue: null, bestModel: "", allModels: [] };
   }
 
-  const x = xValues || values.map((_, index) => index + 1);
-  const data: [number, number][] = x.map((xVal, index) => [
-    xVal,
-    values[index],
-  ]);
+  // Подготовка данных
+  const x = xValues || values.map((_, index) => index + 1); // Индексы, если xValues не указаны
+  const data: [number, number][] = x.map((xVal, index) => [xVal, values[index]]);
 
   // Функция расчета R²
   const calculateRSquared = (actual: number[], predicted: number[]): number => {
     const mean = actual.reduce((sum, val) => sum + val, 0) / actual.length;
-    const ssTotal = actual.reduce(
-      (sum, val) => sum + Math.pow(val - mean, 2),
-      0
-    );
+    const ssTotal = actual.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0);
     const ssRes = actual.reduce(
       (sum, val, index) => sum + Math.pow(val - predicted[index], 2),
       0
@@ -87,7 +82,8 @@ export const predictNextYear = (
 
     const coefficients = solveLinearSystem(XTX, XTy);
     return {
-      predict: (xVal: number) => coefficients[0] + coefficients[1] * xVal, // y = a + b*x
+      predict: (xVal: number) =>
+        coefficients[0] + coefficients[1] * xVal, // y = a + b*x
     };
   };
 
@@ -107,10 +103,7 @@ export const predictNextYear = (
     const coefficients = solveLinearSystem(XTX, XTy);
     return {
       predict: (xVal: number) =>
-        coefficients.reduce(
-          (sum, coeff, i) => sum + coeff * Math.pow(xVal, i),
-          0
-        ),
+        coefficients.reduce((sum, coeff, i) => sum + coeff * Math.pow(xVal, i), 0),
     };
   };
 
@@ -119,7 +112,8 @@ export const predictNextYear = (
     const logY = y.map((val) => Math.log(val)); // Логарифмируем y
     const linearModel = linearRegression(x, logY);
     return {
-      predict: (xVal: number) => Math.exp(linearModel.predict(xVal)), // y = exp(a + b*x)
+      predict: (xVal: number) =>
+        Math.exp(linearModel.predict(xVal)), // y = exp(a + b*x)
     };
   };
 
@@ -128,7 +122,8 @@ export const predictNextYear = (
     const logX = x.map((val) => Math.log(val)); // Логарифмируем x
     const linearModel = linearRegression(logX, y);
     return {
-      predict: (xVal: number) => linearModel.predict(Math.log(xVal)), // y = a + b*ln(x)
+      predict: (xVal: number) =>
+        linearModel.predict(Math.log(xVal)), // y = a + b*ln(x)
     };
   };
 
@@ -138,7 +133,8 @@ export const predictNextYear = (
     const logY = y.map((val) => Math.log(val)); // Логарифмируем y
     const linearModel = linearRegression(logX, logY);
     return {
-      predict: (xVal: number) => Math.exp(linearModel.predict(Math.log(xVal))), // y = a * x^b
+      predict: (xVal: number) =>
+        Math.exp(linearModel.predict(Math.log(xVal))), // y = a * x^b
     };
   };
 
@@ -153,14 +149,8 @@ export const predictNextYear = (
       type: "Polynomial (degree 3)",
       createModel: () => polynomialRegression(x, values, 3),
     },
-    {
-      type: "Exponential",
-      createModel: () => exponentialRegression(x, values),
-    },
-    {
-      type: "Logarithmic",
-      createModel: () => logarithmicRegression(x, values),
-    },
+    { type: "Exponential", createModel: () => exponentialRegression(x, values) },
+    { type: "Logarithmic", createModel: () => logarithmicRegression(x, values) },
     { type: "Power", createModel: () => powerRegression(x, values) },
   ];
 
@@ -187,6 +177,7 @@ export const predictNextYear = (
       const predicted = data.map(([xVal]) => model.predict(xVal));
       const rsquared = calculateRSquared(values, predicted);
 
+      // Логирование для анализа
       console.log(`${modelInfo.type}: R² = ${rsquared.toFixed(2)}`);
 
       // Сохраняем модель для графиков

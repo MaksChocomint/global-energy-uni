@@ -23,17 +23,20 @@ const NewSectionForm = () => {
     if (image) formPayload.append("file", image);
 
     try {
+      // Загрузка изображения (если есть)
       const uploadResponse = image
         ? await axios.post("/api/uploadImage", formPayload, {
             headers: { "Content-Type": "multipart/form-data" },
           })
         : null;
 
+      // Формируем payload согласно модели Section
       const payload = {
         ...formData,
         imageUrl: uploadResponse?.data.imageURL || null,
       };
 
+      // Отправляем данные
       await axios.post("/api/sections", payload);
 
       setMessage("Раздел успешно создан");

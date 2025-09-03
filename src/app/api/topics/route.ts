@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
+// GET: Получить все темы
 export async function GET() {
   try {
     const topics = await prisma.topic.findMany({
@@ -13,6 +14,7 @@ export async function GET() {
   }
 }
 
+// POST: Создать новую тему
 export async function POST(request: Request) {
   try {
     const { name, blockId } = await request.json();
@@ -40,7 +42,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const { id, name } = await request.json();
+    const { id, name } = await request.json(); // Ожидаем поля id и name
 
     if (!id || !name) {
       return NextResponse.json(
@@ -50,8 +52,8 @@ export async function PUT(request: Request) {
     }
 
     const updatedTopic = await prisma.topic.update({
-      where: { id: Number(id) },
-      data: { name },
+      where: { id: Number(id) }, // Используем id для поиска темы
+      data: { name }, // Обновляем имя темы
     });
 
     return NextResponse.json(updatedTopic, { status: 200 });
@@ -61,6 +63,7 @@ export async function PUT(request: Request) {
   }
 }
 
+// DELETE: Удалить тему и все связанные тексты и графики
 export async function DELETE(request: Request) {
   try {
     const { id } = await request.json();
@@ -72,9 +75,11 @@ export async function DELETE(request: Request) {
       );
     }
 
+    // Удалить все тексты и графики, связанные с этой темой
     await prisma.text.deleteMany({ where: { topicId: Number(id) } });
     await prisma.chart.deleteMany({ where: { topicId: Number(id) } });
 
+    // Удалить саму тему
     await prisma.topic.delete({
       where: { id: Number(id) },
     });

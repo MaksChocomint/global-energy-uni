@@ -43,8 +43,8 @@ const DeleteComponentForm: React.FC = () => {
       await axios.delete(
         `/api/${
           componentType.charAt(0).toLowerCase() + componentType.slice(1)
-        }s`,
-        { data: { id: componentId } }
+        }s`, // URL без ID
+        { data: { id: componentId } } // Передаем ID в теле запроса
       );
 
       setMessage(
@@ -53,10 +53,11 @@ const DeleteComponentForm: React.FC = () => {
         } успешно удален`
       );
 
+      // Удаляем удаленный компонент из состояния
       setComponents((prevComponents) =>
         prevComponents.filter((comp) => comp.id !== componentId)
       );
-
+      // После удаления снова загружаем данные
       await fetchComponents(componentType);
     } catch (error) {
       console.error(error);
@@ -78,6 +79,7 @@ const DeleteComponentForm: React.FC = () => {
           Удалить компонент
         </h2>
 
+        {/* Выбор типа компонента */}
         <div>
           <label htmlFor="componentType" className="block text-lg mb-2">
             Тип компонента:
@@ -97,6 +99,7 @@ const DeleteComponentForm: React.FC = () => {
           </select>
         </div>
 
+        {/* Выбор компонента */}
         <div>
           <label htmlFor="componentId" className="block text-lg mb-2">
             Выберите компонент:
@@ -119,6 +122,7 @@ const DeleteComponentForm: React.FC = () => {
           </select>
         </div>
 
+        {/* Кнопка удаления */}
         <button
           type="submit"
           disabled={isLoading}
@@ -128,6 +132,7 @@ const DeleteComponentForm: React.FC = () => {
         </button>
       </form>
 
+      {/* Модальное окно */}
       {isModalOpen && (
         <MessageModal
           message={message}
@@ -136,6 +141,7 @@ const DeleteComponentForm: React.FC = () => {
         />
       )}
 
+      {/* Индикатор загрузки */}
       {isLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center">
           <div className="flex justify-center items-center h-screen">

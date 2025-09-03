@@ -1,3 +1,4 @@
+// src/types/blockTypes.ts
 export interface Chart {
   id: number;
   name: string;
@@ -38,7 +39,7 @@ export interface Topic {
   charts: Chart[];
   createdAt: Date;
   updatedAt: Date;
-  blockName?: string;
+  blockName?: string; // Опциональное поле, если оно используется в данных
 }
 
 export interface Text {

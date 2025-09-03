@@ -32,8 +32,10 @@ const NewChartForm: React.FC = () => {
   const [previewChart, setPreviewChart] = useState<Chart | null>(null);
 
   const hexToRgb = (hex: string): string => {
+    // Убираем символ #, если он есть
     hex = hex.replace(/^#/, "");
 
+    // Преобразуем HEX в RGB
     const bigint = parseInt(hex, 16);
     const r = (bigint >> 16) & 255;
     const g = (bigint >> 8) & 255;
@@ -43,12 +45,14 @@ const NewChartForm: React.FC = () => {
   };
 
   const rgbToHex = (rgb: string): string => {
+    // Извлекаем значения r, g, b из строки rgb(r, g, b)
     const [r, g, b] = rgb
       .replace("rgb(", "")
       .replace(")", "")
       .split(",")
       .map((num) => parseInt(num.trim(), 10));
 
+    // Преобразуем в HEX
     return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
   };
 
@@ -208,7 +212,7 @@ const NewChartForm: React.FC = () => {
           };
 
     return {
-      id: Math.random(),
+      id: Math.random(), // Временный ID для предварительного просмотра
       name: name || "Предварительный просмотр",
       type: chartData.datasets[0]?.type.toUpperCase() || "BAR",
       data: chartData,
@@ -228,6 +232,7 @@ const NewChartForm: React.FC = () => {
     const setDatasets = isSecondary ? setSecondaryDatasets : setPrimaryDatasets;
     const datasets = isSecondary ? secondaryDatasets : primaryDatasets;
 
+    // Если это поле цвета, преобразуем HEX в RGB
     if (field === "backgroundColor" && value.startsWith("#")) {
       value = hexToRgb(value);
     }
@@ -353,7 +358,7 @@ const NewChartForm: React.FC = () => {
                 },
               },
             },
-            indexAxis: indexAxis ? "y" : "x",
+            indexAxis: indexAxis ? "y" : "x", // Add indexAxis based on state
           }
         : {
             responsive,
@@ -392,7 +397,7 @@ const NewChartForm: React.FC = () => {
                     stacked: yStacked,
                   },
             },
-            indexAxis: indexAxis ? "y" : "x",
+            indexAxis: indexAxis ? "y" : "x", // Add indexAxis based on state
           };
 
     try {
@@ -423,7 +428,7 @@ const NewChartForm: React.FC = () => {
       setLegendPosition("bottom");
       setXStacked(false);
       setYStacked(false);
-      setIndexAxis(false);
+      setIndexAxis(false); // Reset indexAxis
       setPrimaryMax(null);
       setPrimaryMin(null);
       setSecondaryMax(null);
@@ -435,6 +440,7 @@ const NewChartForm: React.FC = () => {
   };
 
   useEffect(() => {
+    // Обновляем предварительный просмотр при изменении данных
     const chart = generateChartData();
     setPreviewChart(chart);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -583,14 +589,14 @@ const NewChartForm: React.FC = () => {
                   id={`primary-dataset-color-${index}`}
                   value={
                     dataset.backgroundColor.startsWith("rgb")
-                      ? rgbToHex(dataset.backgroundColor)
+                      ? rgbToHex(dataset.backgroundColor) // Преобразуем RGB в HEX для color picker
                       : dataset.backgroundColor
                   }
                   onChange={(e) =>
                     handleDatasetChange(
                       index,
                       "backgroundColor",
-                      e.target.value,
+                      e.target.value, // Возвращает HEX (#xxxxxx)
                       false
                     )
                   }
@@ -689,14 +695,14 @@ const NewChartForm: React.FC = () => {
                   id={`secondary-dataset-color-${index}`}
                   value={
                     dataset.backgroundColor.startsWith("rgb")
-                      ? rgbToHex(dataset.backgroundColor)
+                      ? rgbToHex(dataset.backgroundColor) // Преобразуем RGB в HEX для color picker
                       : dataset.backgroundColor
                   }
                   onChange={(e) =>
                     handleDatasetChange(
                       index,
                       "backgroundColor",
-                      e.target.value,
+                      e.target.value, // Возвращает HEX (#xxxxxx)
                       true
                     )
                   }

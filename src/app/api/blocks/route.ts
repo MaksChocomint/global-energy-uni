@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import axios from "axios";
 
+// GET: Получить все блоки
 export async function GET() {
   try {
     const blocks = await prisma.block.findMany({
@@ -14,6 +15,7 @@ export async function GET() {
   }
 }
 
+// POST: Создать новый блок
 export async function POST(request: Request) {
   try {
     const { name, imageUrl, sectionId } = await request.json();
@@ -44,6 +46,7 @@ export async function PUT(request: Request) {
   try {
     const body = await request.json();
 
+    // Валидация обязательных полей
     if (!body.id || !body.name || !body.sectionId) {
       return NextResponse.json(
         { message: "ID, название блока и ID секции обязательны" },
@@ -51,12 +54,14 @@ export async function PUT(request: Request) {
       );
     }
 
+    // Формируем payload
     const payload = {
       name: body.name,
       sectionId: Number(body.sectionId),
       imageUrl: body.imageUrl || null,
     };
 
+    // Обновляем блок в базе данных
     const updatedBlock = await prisma.block.update({
       where: { id: Number(body.id) },
       data: payload,
@@ -69,6 +74,7 @@ export async function PUT(request: Request) {
   }
 }
 
+// DELETE: Удалить блок и все его темы, тексты и графики
 export async function DELETE(request: Request) {
   try {
     const { id } = await request.json();
@@ -80,6 +86,7 @@ export async function DELETE(request: Request) {
       );
     }
 
+    // Найти все темы внутри этого блока
     const topics = await prisma.topic.findMany({
       where: { blockId: Number(id) },
       select: { id: true },
@@ -88,12 +95,15 @@ export async function DELETE(request: Request) {
     const topicIds = topics.map((topic) => topic.id);
 
     if (topicIds.length > 0) {
+      // Удалить все тексты и графики, связанные с темами
       await prisma.text.deleteMany({ where: { topicId: { in: topicIds } } });
       await prisma.chart.deleteMany({ where: { topicId: { in: topicIds } } });
 
+      // Удалить все темы
       await prisma.topic.deleteMany({ where: { id: { in: topicIds } } });
     }
 
+    // Удалить сам блок
     await prisma.block.delete({
       where: { id: Number(id) },
     });
